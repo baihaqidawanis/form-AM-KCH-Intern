@@ -114,7 +114,10 @@ abstract class BaseMachineController extends SecureController
 		if ($units === null || empty($units)) { return null; }
 		$uses_shift = in_array('shift', $this->extraFields, true);
 		$single_unit = count($units) === 1;
-		if (!$uses_shift && $single_unit) { return null; }
+		if (!$uses_shift && $single_unit) {
+			$this->view->inspection_unit_id = intval($units[0]['id']);
+			return null;
+		}
 
 		$shifts = $uses_shift ? $this->getConfiguredShifts() : array('1');
 		$shift = $uses_shift ? trim((string)($this->request->shift ?? '')) : '1';
@@ -544,7 +547,7 @@ abstract class BaseMachineController extends SecureController
 		$request = $this->request; $db = $this->GetModel();
 		$fields = array("$sql.$idcol", "$sql.mesin", "$sql.operational_date", 'mesin.nama_mesin AS nm_mesin', "$sql.created_at", "$sql.user_create", "$sql.user_approve", "$sql.approval", "$sql.tanggal_perubahan", "$sql.user_perubah", "$sql.updated_at");
 		$has_shift_history = $this->machineHasShiftHistory();
-if ($has_shift_history) { $fields[] = "$sql.shift"; }
+		$fields[] = "$sql.shift";
 		foreach ($this->historicalPartFields() as $part) { $fields[] = "$sql.$part"; }
 		if (!empty($request->search)) {
 			$like = '%' . trim($request->search) . '%';
@@ -1011,6 +1014,7 @@ if ($has_shift_history) { $fields[] = "$sql.shift"; }
 		}
 		// Tidak ada transaksi berhasil (validasi/duplikat gagal): jangan sisakan file orphan.
 		if (!empty($this->newPhotoPaths)) { $this->cleanupNewPhotos(); }
+		if ($formdata) { $this->view->inspection_unit_id = intval($formdata['mesin'] ?? 0); }
 		if (!$formdata) {
 			if ($this->renderAddPreflightIfNeeded()) { return; }
 		}

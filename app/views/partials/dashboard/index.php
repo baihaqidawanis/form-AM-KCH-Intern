@@ -213,6 +213,24 @@ $visible_groups = array_filter($machine_groups, function($machines){
             </div>
         </div>
 
+        <?php if (!empty($data['packaging_progress'])) { ?>
+        <article class="card mb-3">
+            <div class="card-header"><strong>Pengisian per Line Packaging</strong>
+                <small class="d-block text-muted">Unit terisi dari unit dalam akses Anda · <?php echo $escape($operational_label); ?></small>
+            </div>
+            <div class="am-machine-grid">
+                <?php foreach ($data['packaging_progress'] as $line => $units) { ?>
+                <details class="p-2">
+                    <summary><?php echo $escape($line); ?> <strong><?php echo count(array_filter($units)) . '/' . count($units); ?></strong></summary>
+                    <ul class="small mt-2 mb-0">
+                        <?php foreach ($units as $name => $done) { ?><li><?php echo $escape($name); ?> · <?php echo $done ? 'Terisi' : 'Belum terisi'; ?></li><?php } ?>
+                    </ul>
+                </details>
+                <?php } ?>
+            </div>
+        </article>
+        <?php } ?>
+
         <article class="card am-unit-card">
             <div class="card-header">
                 <button class="am-unit-toggle" type="button" data-toggle="collapse" data-target="#amUnitSummary" aria-expanded="true" aria-controls="amUnitSummary">

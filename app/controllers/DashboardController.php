@@ -179,6 +179,7 @@ class DashboardController extends SecureController{
 			'queue' => $urgent,
 			'queue_total' => count($urgent),
 			'machine_groups' => $machineGroups,
+			'packaging_progress' => PackagingProgress::forDate($machines, $rows, $operationalDate),
 			'has_restricted_scope' => in_array(intval(get_active_user('user_role_id')), array(4, 5), true),
 		);
 	}

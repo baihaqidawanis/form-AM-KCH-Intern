@@ -11,6 +11,7 @@ $unit_options = $model->GetModel()->rawQuery("SELECT id, nama_mesin FROM mesin W
 // Part), bukan hardcoded array lagi -- lihat Master_partController.
 $master_db = new SharedController;
 $part_rows = $master_db->GetModel()->where('machine_key', 'best_pack')->where('taken_out_at', null, 'IS')->orderBy('urutan', 'ASC')->get('master_part');
+$inspection_hints = PeriodicInspection::hints($master_db->GetModel(), 'best_pack', $this->preselected_machine_id ?? $this->inspection_unit_id ?? 0, $part_rows, $parts);
 $part_details = array();
 $sections = array();
 foreach ($part_rows as $row) {
@@ -125,7 +126,7 @@ $page_element_id = 'best_pack-add-' . random_str();
                             </tr>
                             <tr style="<?php echo $pelaksanaan_bg; ?>">
                               <th>Pelaksanaan</th>
-                              <td><?php echo htmlspecialchars($info['pelaksanaan']); ?></td>
+                              <td><?php echo htmlspecialchars($info['pelaksanaan']); ?><?php if (isset($inspection_hints[$field])) { ?><small class="d-block mt-1"><?php echo htmlspecialchars($inspection_hints[$field]); ?></small><?php } ?></td>
                             </tr>
                           </table>
                         </div>
