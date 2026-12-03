@@ -22,16 +22,12 @@ $action_options = array('add', 'edit', 'edit_data', 'delete');
     if( $show_header == true ){
     ?>
     <div class="container-fluid">
-        <div class="card mb-4 border shadow-sm" style="border-radius: 14px; overflow: hidden;">
-            <div class="card-body p-3">
-            <div class="row align-items-center mb-3">
-                <div class="col">
-                    <h3 class="record-title font-weight-bold text-dark mb-0">Audit Trail</h3>
-                    <div class="text-muted small">Log Activity</div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-sm-12">
+        <div class="ak-page-head mb-3">
+            <h4 class="record-title font-weight-bold mb-0">Audit Trail</h4>
+            <small class="text-muted">Log aktivitas perubahan data sistem</small>
+        </div>
+        <div class="row">
+            <div class="col-sm-12">
                     <form class="filter-form" action="<?php print_link('audit_log'); ?>" method="get">
                         <div class="form-row align-items-end">
                             <div class="col-md-2 form-group mb-2">
@@ -65,7 +61,7 @@ $action_options = array('add', 'edit', 'edit_data', 'delete');
                                 <input value="<?php echo get_value('search'); ?>" class="form-control form-control-sm" type="text" id="filter-search" name="search" placeholder="Cari nama, IP, activity..." />
                             </div>
                             <div class="col-md-2 form-group mb-2 d-flex">
-                                <button type="submit" class="btn btn-sm btn-success mr-1 flex-grow-1" style="background-color: #799351; border-color: #799351;"><i class="fa fa-search"></i> Search</button>
+                                <button type="submit" class="btn btn-sm btn-primary mr-1 flex-grow-1 justify-content-center"><i class="fa fa-search"></i> Search</button>
                                 <a href="<?php print_link('audit_log'); ?>" class="btn btn-sm btn-outline-secondary" title="Reset filter"><i class="fa fa-refresh"></i></a>
                             </div>
                         </div>
@@ -121,8 +117,6 @@ $action_options = array('add', 'edit', 'edit_data', 'delete');
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
     </div>
         <?php
         }

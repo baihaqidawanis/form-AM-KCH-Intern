@@ -27,20 +27,10 @@ $approval_badge = function ($machine_key) use ($pending_counts) {
     <?php
     if( $show_header == true ){
     ?>
-    <div  class="bg-light p-3 mb-3">
-        <div class="container">
-            <div class="row ">
-                <div class="col ">
-                    <h3 ><div class="title">
-                        <strong>Approval List</strong>
-                    </div>
-                    <style>
-                        .title {
-                        text-align: center;
-                        }
-                    </style></h3>
-                </div>
-            </div>
+    <div class="container-fluid">
+        <div class="ak-page-head mb-3">
+            <h4 class="record-title m-0 font-weight-bold">Approval List</h4>
+            <small class="text-muted">Tinjau dan setujui laporan Autonomous Maintenance per area mesin</small>
         </div>
     </div>
     <?php

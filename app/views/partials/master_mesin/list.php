@@ -5,18 +5,12 @@ $area = $this->view_data['area'] ?? '';
 $csrf_token = Csrf::$token;
 ?>
 <section class="page" id="master-mesin-page">
-    <div class="card mb-4" style="margin-left:15px; margin-right:15px; border-radius: 14px; background: #FFFFFF;">
-        <div class="card-body p-3">
-            <div class="row align-items-center">
-                <div class="col-md-6">
-                    <h4 class="record-title m-0 font-weight-bold" style="color: #1D1D1F;">Status Operasional Mesin</h4>
-                    <small class="text-muted">Kelola status aktif / deaktivasi mesin fisik (Standar CPOB / GMP)</small>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <div class="container-fluid">
+        <div class="ak-page-head mb-3">
+            <h4 class="record-title m-0 font-weight-bold">Status Operasional Mesin</h4>
+            <small class="text-muted">Kelola status aktif / deaktivasi mesin fisik (Standar CPOB / GMP)</small>
+        </div>
+
         <?php $this::display_page_errors(); ?>
 
         <div class="card mb-4" style="border-radius: 14px; overflow: hidden; background: #FFFFFF;">

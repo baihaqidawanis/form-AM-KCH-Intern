@@ -182,6 +182,37 @@
 				$(function(){
 					var $form = $('form.page-form').first();
 					if (!$form.length) { return; }
+					// Rapikan catatan jadwal berkala (Mingguan/Bulanan) menjadi chip ringkas agar cepat dipindai operator.
+					$form.find('.part-card .table tr').each(function(){
+						var $row = $(this);
+						var $th = $row.find('th').first();
+						if (!$th.length || $.trim($th.text()).toLowerCase() !== 'pelaksanaan') { return; }
+						var $hint = $row.find('td > small.d-block.mt-1').first();
+						if (!$hint.length || $hint.data('formattedHint')) { return; }
+						var rawText = $.trim($hint.text());
+						if (!rawText) { return; }
+						$row.addClass('am-pelaksanaan-row');
+						var $wrap = $('<div class="am-hint-chips"></div>');
+						var match = rawText.match(/^Terakhir diperiksa:\s*(.+?)\.\s*Saran berikutnya:\s*(.+?)\.?$/i);
+						if (match) {
+							var lastVal = $.trim(match[1]).replace(/\s+WIB$/i, '');
+							var nextVal = $.trim(match[2]);
+							var $pLast = $('<span class="am-hint-pill"></span>').attr('title', 'Terakhir diperiksa: ' + $.trim(match[1]));
+							$pLast.append('<i class="fa fa-history" aria-hidden="true"></i> ');
+							$pLast.append($('<span></span>').text('Terakhir: ')).append($('<strong></strong>').text(lastVal));
+							var $pNext = $('<span class="am-hint-pill am-hint-pill--next"></span>').attr('title', 'Rekomendasi jadwal berikutnya: ' + nextVal);
+							$pNext.append('<i class="fa fa-calendar-check-o" aria-hidden="true"></i> ');
+							$pNext.append($('<span></span>').text('Berikutnya: ')).append($('<strong></strong>').text(nextVal));
+							$wrap.append($pLast).append($pNext);
+							$hint.empty().append($wrap).data('formattedHint', true);
+						} else if (/^Belum ada pemeriksaan tercatat/i.test(rawText)) {
+							var $pEmpty = $('<span class="am-hint-pill am-hint-pill--empty"></span>');
+							$pEmpty.append('<i class="fa fa-info-circle" aria-hidden="true"></i> ');
+							$pEmpty.append($('<span></span>').text('Belum pernah diperiksa'));
+							$wrap.append($pEmpty);
+							$hint.empty().append($wrap).data('formattedHint', true);
+						}
+					});
 					var operationalDayFlag = <?php echo !empty($this->operational_day_flag) ? json_encode($this->operational_day_flag, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) : 'null'; ?>;
 					if (operationalDayFlag) {
 						var flagLabel = $('<div>').text(operationalDayFlag.label || 'Holiday/Off').html();

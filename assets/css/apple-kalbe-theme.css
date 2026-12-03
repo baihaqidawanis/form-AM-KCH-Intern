@@ -39,6 +39,25 @@ html, body {
     -moz-osx-font-smoothing: grayscale;
 }
 
+body {
+    background-image:
+        radial-gradient(ellipse 75% 45% at 15% -5%, rgba(134, 189, 64, 0.10), transparent 60%),
+        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(0, 150, 57, 0.06), transparent 55%);
+    background-attachment: fixed;
+}
+
+.ak-page-head {
+    padding-top: 4px;
+}
+
+.ak-page-head .record-title {
+    font-size: 1.4rem;
+    font-weight: 650 !important;
+    letter-spacing: -0.025em;
+    color: var(--ak-text) !important;
+    margin-bottom: 2px !important;
+}
+
 body, button, input, select, textarea, .nav, .table, h1, h2, h3, h4, h5, h6 {
     font-family: var(--ak-font);
 }
@@ -72,23 +91,30 @@ h4 > b {
     color: var(--ak-text);
 }
 
-.bg-light.p-3.mb-3 {
+section.page > .bg-light.p-3.mb-3 {
     padding-top: 6px !important;
     padding-bottom: 12px !important;
     margin-bottom: 14px !important;
     background: transparent !important;
 }
 
-.bg-light.p-3.mb-3 h4 {
+section.page > .bg-light.p-3.mb-3 h4 {
     margin: 0 !important;
     font-weight: 600 !important;
     color: var(--ak-text) !important;
 }
 
-.bg-light.p-3.mb-3 .btn {
+section.page > .bg-light.p-3.mb-3 .btn {
     margin-left: 8px !important;
     padding: 6px 16px !important;
     font-size: 0.88rem !important;
+}
+
+section.page .container-fluid > .bg-light.p-3 {
+    background: rgba(255, 255, 255, 0.90) !important;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    border-radius: var(--ak-radius-card);
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03);
 }
 
 /* ==========================================================================
@@ -97,11 +123,11 @@ h4 > b {
 .navbar,
 .navbar.bg-primary,
 .navbar.fixed-top {
-    background: rgba(255, 255, 255, 0.94) !important;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 2.5px solid var(--ak-green-accent) !important;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 2px solid var(--ak-green-accent) !important;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 4px 16px rgba(15, 23, 42, 0.03);
 }
 
 .navbar .navbar-brand,
@@ -188,9 +214,11 @@ h4 > b {
 #sidebar,
 #sidebar.bg-primary,
 #sidebar.navbar-dark {
-    background: #FFFFFF !important;
-    border-right: 1px solid rgba(0, 0, 0, 0.07) !important;
-    box-shadow: 2px 0 16px rgba(0, 0, 0, 0.02) !important;
+    background: rgba(255, 255, 255, 0.90) !important;
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-right: 1px solid rgba(0, 0, 0, 0.065) !important;
+    box-shadow: 1px 0 12px rgba(15, 23, 42, 0.025) !important;
 }
 
 .sidebar-menu-wrapper {
@@ -248,9 +276,10 @@ h4 > b {
 }
 
 #sidebar .submenu {
-    background: #F9F9FA;
-    border-radius: var(--ak-radius-control);
-    margin: 2px 10px 6px 18px;
+    background: rgba(243, 248, 242, 0.55);
+    border-left: 1.5px solid rgba(0, 150, 57, 0.18);
+    border-radius: 0 var(--ak-radius-control) var(--ak-radius-control) 0;
+    margin: 2px 10px 6px 22px;
     padding: 4px 0;
 }
 
@@ -312,15 +341,17 @@ h4 > b {
    Cards & Surfaces
    ========================================================================== */
 .card {
-    background: var(--ak-surface);
-    border: 1px solid rgba(0, 0, 0, 0.06);
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 0, 0, 0.075);
     border-radius: var(--ak-radius-card);
-    box-shadow: var(--ak-shadow);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025), 0 8px 24px rgba(15, 23, 42, 0.035), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .card-header {
     color: var(--ak-text);
-    background: var(--ak-surface);
+    background: rgba(255, 255, 255, 0.65);
     border-bottom: 1px solid var(--ak-border);
     border-radius: var(--ak-radius-card) var(--ak-radius-card) 0 0 !important;
 }
@@ -593,6 +624,63 @@ label, .form-text, .text-muted, .form-group > label {
     font-size: 0.85rem !important;
     padding: 8px 12px !important;
 }
+.part-card .table tr.am-pelaksanaan-row td {
+    font-weight: 600;
+}
+.am-hint-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+    font-weight: 400;
+}
+.am-hint-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 0.74rem;
+    line-height: 1.25;
+    color: #3A3A3C;
+    font-variant-numeric: tabular-nums;
+}
+.am-hint-pill .fa {
+    font-size: 0.72rem;
+    color: #6E6E73;
+}
+.am-hint-pill strong {
+    font-weight: 700;
+    color: #1D1D1F;
+}
+.am-hint-pill--next {
+    background: rgba(255, 255, 255, 0.94);
+    border-color: rgba(0, 150, 57, 0.28);
+    color: #006E2A;
+}
+.am-hint-pill--next .fa,
+.am-hint-pill--next strong {
+    color: #007A2E;
+}
+.am-hint-pill--empty {
+    background: rgba(255, 255, 255, 0.82);
+    color: #6E6E73;
+}
+@media (max-width: 575.98px) {
+    .part-card .table th {
+        flex: 0 0 104px !important;
+        width: 104px !important;
+        max-width: 104px !important;
+        padding: 7px 9px !important;
+        font-size: 0.8rem !important;
+    }
+    .part-card .table td {
+        padding: 7px 9px !important;
+        font-size: 0.82rem !important;
+    }
+}
 
 .part-card .custom-control.custom-radio {
     position: relative !important;
@@ -720,18 +808,22 @@ label, .form-text, .text-muted, .form-group > label {
    Approval Area Header Banners (Compounding, Filling, Kemas, Wrapping & Pack)
    ========================================================================== */
 .approval-area-banner {
-    background: linear-gradient(135deg, var(--ak-green) 0%, var(--ak-green-hover) 100%) !important;
-    color: #FFFFFF !important;
-    border-radius: var(--ak-radius-card);
-    padding: 14px 22px !important;
-    margin-top: 26px !important;
-    margin-bottom: 16px !important;
-    font-size: 1.12rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    background: rgba(240, 248, 236, 0.85) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: var(--ak-text) !important;
+    border: 1px solid var(--ak-mint-border);
+    border-left: 4px solid var(--ak-green);
+    border-radius: 10px;
+    padding: 10px 16px !important;
+    margin-top: 22px !important;
+    margin-bottom: 10px !important;
+    font-size: 0.98rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
     display: flex;
     align-items: center;
-    box-shadow: 0 4px 14px rgba(0, 150, 57, 0.18);
+    box-shadow: 0 1px 4px rgba(0, 150, 57, 0.05);
 }
 
 .approval-area-banner:first-child {
@@ -740,30 +832,54 @@ label, .form-text, .text-muted, .form-group > label {
 
 .approval-area-banner i,
 .approval-area-banner .fa {
-    font-size: 1.2rem;
+    font-size: 1rem;
+    color: var(--ak-green);
     opacity: 0.95;
     margin-right: 10px;
 }
 
+/* Uniform action button alignment on machine detail/view pages */
+.page .card-body > .mt-3.d-flex.flex-wrap.align-items-center {
+    gap: 8px;
+}
+
+.page .card-body > .mt-3.d-flex.flex-wrap.align-items-center > .btn,
+.page .card-body > .mt-3.d-flex.flex-wrap.align-items-center > .export-btn-holder > .btn {
+    height: 36px;
+    padding: 0 14px !important;
+    font-size: 0.84rem !important;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 !important;
+}
+
+.page .card-body > .mt-3.d-flex.flex-wrap.align-items-center > .export-btn-holder {
+    margin: 0 !important;
+}
+
 /* ==========================================================================
-   My Account Profile Banner - Luxurious Apple Gradient
+   My Account Profile Banner - Refined Kalbe Accent
    ========================================================================== */
 .account-profile-banner {
-    background: linear-gradient(135deg, var(--ak-green) 0%, var(--ak-green-accent) 100%) !important;
-    border-radius: var(--ak-radius-card);
-    box-shadow: 0 4px 16px rgba(0, 150, 57, 0.22);
+    background: linear-gradient(135deg, var(--ak-green) 0%, #249F45 55%, var(--ak-green-accent) 100%) !important;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 150, 57, 0.16);
 }
 
 /* ==========================================================================
    Filter Form & Search Controls (De-cramped Spacing)
    ========================================================================== */
 .filter-form {
-    background: #FFFFFF;
-    border: 1px solid rgba(0, 0, 0, 0.06);
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 0, 0, 0.075);
     border-radius: var(--ak-radius-card);
-    padding: 18px 22px !important;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
-    margin-bottom: 18px !important;
+    padding: 16px 20px !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025), 0 6px 18px rgba(15, 23, 42, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    margin-bottom: 16px !important;
 }
 
 .filter-form .form-row + .form-row {
@@ -908,9 +1024,12 @@ label, .form-text, .text-muted, .form-group > label {
     color: var(--ak-muted);
     background: #FAFAFB;
     border-top: 0;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-    font-weight: 600;
-    padding: 0.75rem 0.85rem !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+    font-size: 0.74rem;
+    font-weight: 650;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 0.72rem 0.85rem !important;
     vertical-align: middle !important;
 }
 
@@ -918,9 +1037,10 @@ label, .form-text, .text-muted, .form-group > label {
 .table > tbody > tr > th,
 .table-sm > tbody > tr > td,
 .table-sm > tbody > tr > th { 
-    padding: 0.72rem 0.85rem !important; 
-    border-color: rgba(0, 0, 0, 0.05); 
+    padding: 0.7rem 0.85rem !important; 
+    border-color: rgba(0, 0, 0, 0.055); 
     vertical-align: middle !important;
+    font-variant-numeric: tabular-nums;
 }
 
 .table-bordered, .table-bordered td, .table-bordered th { 
@@ -932,6 +1052,15 @@ label, .form-text, .text-muted, .form-group > label {
 }
 
 /* Keep normal report rows neutral so green action buttons remain distinct. */
+#page-report-body.table-responsive {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(0, 0, 0, 0.075);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02), 0 4px 16px rgba(15, 23, 42, 0.025);
+}
+#page-report-body.table-responsive > .table {
+    margin-bottom: 0;
+}
 #page-report-body .table tbody tr:not(.table-danger),
 #page-report-body .table-hover tbody tr:not(.table-danger):hover {
     background-color: #FFFFFF;
@@ -1132,7 +1261,7 @@ thead.thead-light th {
    ========================================================================== */
 @media print {
     @page { size: A4 landscape; margin: 0; }
-    html, body { background: #FFF !important; color: #000 !important; }
+    html, body { background: #FFF !important; background-image: none !important; color: #000 !important; }
     body { margin: 0 !important; padding: 0 !important; }
     .navbar, #sidebar, .footer, .ajax-progress-bar, .d-print-none,
     .btn, .dropdown, .pagination, .page-title .btn { display: none !important; }
@@ -1140,8 +1269,8 @@ thead.thead-light th {
         width: auto !important; max-width: none !important; margin: 0 !important;
         padding: 0 !important; background: #FFF !important;
     }
-    .card, .card-header, .card-body, .card-footer {
-        box-shadow: none !important; border-color: #000 !important; background: #FFF !important;
+    .card, .card-header, .card-body, .card-footer, .am-surface, .am-home-sheet, #page-report-body.table-responsive {
+        box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-color: #000 !important; border-radius: 0 !important; background: #FFF !important;
     }
     .table, .table > thead > tr > th, .table > tbody > tr > td, .table > tbody > tr > th {
         color: #000 !important; background: transparent !important; border-color: #000 !important;
@@ -1246,108 +1375,6 @@ html, body {
         margin: 0 auto;
     }
 
-    /* Tabel part selalu mengisi 100% lebar kartu tanpa ruang kosong melompong */
-    .part-card .table {
-        width: 100% !important;
-        display: flex !important;
-        flex-direction: column !important;
-        margin-bottom: 0 !important;
-    }
-    .part-card .table tbody {
-        display: flex !important;
-        flex-direction: column !important;
-        width: 100% !important;
-    }
-    .part-card .table tr {
-        display: flex !important;
-        width: 100% !important;
-    }
-    .part-card .table th {
-        flex: 0 0 140px !important;
-        width: 140px !important;
-        max-width: 140px !important;
-        background: #F8F9FA !important;
-        color: #495057 !important;
-        font-weight: 600 !important;
-        font-size: 0.85rem !important;
-        padding: 8px 12px !important;
-        border-right: 1px solid #dee2e6 !important;
-    }
-    .part-card .table td {
-        flex: 1 1 auto !important;
-        width: auto !important;
-        min-width: 0 !important;
-        word-break: break-word !important;
-        overflow-wrap: break-word !important;
-        white-space: normal !important;
-        font-size: 0.85rem !important;
-        padding: 8px 12px !important;
-    }
-
-    /* Radio button touch-friendly: padding pas, icon di dalam card, tidak nabrak teks */
-    .part-card .custom-control.custom-radio {
-        position: relative !important;
-        display: flex !important;
-        align-items: center !important;
-        padding: 10px 14px 10px 44px !important;
-        background: #FFFFFF;
-        border: 1.5px solid #8FA99A;
-        border-radius: 10px;
-        margin-bottom: 8px;
-        min-height: 44px;
-        cursor: pointer;
-        transition: all 0.15s ease-in-out;
-    }
-    .part-card .custom-control.custom-radio:hover {
-        background: #F1FAF4;
-        border-color: #2E7D32;
-    }
-    .part-card .custom-control.custom-radio .custom-control-input {
-        position: absolute !important;
-        left: 14px !important;
-        top: 50% !important;
-        transform: translateY(-50%) !important;
-        width: 20px !important;
-        height: 20px !important;
-        margin: 0 !important;
-        z-index: 2 !important;
-        opacity: 0 !important;
-        cursor: pointer !important;
-    }
-    .part-card .custom-control.custom-radio .custom-control-label {
-        position: static !important;
-        display: block !important;
-        width: 100% !important;
-        cursor: pointer !important;
-        font-weight: 500 !important;
-        font-size: 0.92rem !important;
-        line-height: 1.4 !important;
-        margin-bottom: 0 !important;
-        padding-top: 0 !important;
-        color: #1C1C1E;
-        user-select: none;
-    }
-    .part-card .custom-control.custom-radio .custom-control-label::before,
-    .part-card .custom-control.custom-radio .custom-control-label::after {
-        position: absolute !important;
-        left: 14px !important;
-        right: auto !important;
-        top: 50% !important;
-        transform: translateY(-50%) !important;
-        width: 20px !important;
-        height: 20px !important;
-        margin: 0 !important;
-        border-radius: 50% !important;
-    }
-    .part-card .custom-control.custom-radio .custom-control-input:checked ~ .custom-control-label::before {
-        background-color: #2E7D32 !important;
-        border-color: #2E7D32 !important;
-    }
-    .part-card .custom-control.custom-radio:has(input:checked) {
-        background: #E8F5E9 !important;
-        border-color: #4CAF50 !important;
-    }
-    
     /* Tag dropdowns kendala jadi 2x2 grid di tablet */
     .kendala-box .row > div[class*="col-md-"] {
         flex: 0 0 50% !important;

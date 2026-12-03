@@ -10,49 +10,95 @@ $machine_keys = Master_partController::$machine_keys;
 $selected_label = isset($machine_keys[$selected_machine]) ? $machine_keys[$selected_machine] : '';
 ?>
 <section class="page">
-  <div class="card mb-4" style="margin-left:15px; margin-right:15px; border-radius: 14px; background: #FFFFFF;">
-    <div class="card-body p-3">
-      <div class="row align-items-center">
-        <div class="col">
-          <h4 class="record-title m-0 font-weight-bold" style="color: #1D1D1F;">Master Data Part Mesin</h4>
-          <small class="text-muted">Detail per part (foto, Metode, Alat, Standard, Durasi, Pelaksanaan) yang tampil di form Add AM.</small>
-        </div>
-        <?php if ($selected_machine) { ?><div class="col-sm-5 text-right">
-          <a class="btn btn-outline-secondary my-1 px-3 mr-1" style="border-radius: 8px; font-weight: 600;" href="<?php print_link('master_part'); ?>">
-            <i class="fa fa-arrow-left mr-1"></i> Daftar Mesin
-          </a>
-          <a class="btn btn-success my-1 px-3" style="background: #009639; border-color: #009639; border-radius: 8px; font-weight: 600;" href="<?php print_link('master_part/add/' . $selected_machine) ?>">
-            <i class="fa fa-plus mr-1"></i> Tambah Part
-          </a>
-        </div><?php } ?>
-      </div>
-    </div>
-  </div>
-
   <div class="container-fluid">
+    <div class="ak-page-head d-flex flex-wrap align-items-center justify-content-between mb-3">
+      <div>
+        <h4 class="record-title m-0 font-weight-bold">Master Data Part Mesin</h4>
+        <small class="text-muted">Detail per part (foto, Metode, Alat, Standard, Durasi, Pelaksanaan) yang tampil di form Add AM.</small>
+      </div>
+      <?php if ($selected_machine) { ?><div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+        <a class="btn btn-outline-secondary btn-sm px-3" href="<?php print_link('master_part'); ?>">
+          <i class="fa fa-arrow-left mr-1"></i> Daftar Mesin
+        </a>
+        <a class="btn btn-primary btn-sm px-3" href="<?php print_link('master_part/add/' . $selected_machine) ?>">
+          <i class="fa fa-plus mr-1"></i> Tambah Part
+        </a>
+      </div><?php } ?>
+    </div>
+
     <?php $this::display_page_errors(); ?>
     <?php if (!$selected_machine) { ?><div class="card mb-4 master-part-filter-card">
-      <div class="card-body p-4">
-        <form method="get" action="<?php print_link('master_part'); ?>" class="row align-items-end">
-          <input type="hidden" name="search_submit" value="1">
-          <div class="col-md-4 mb-2"><label class="font-weight-bold mb-1">Area</label><select name="area" class="custom-select"><option value="">Semua Area</option><?php foreach (array('compounding' => 'Compounding', 'filling' => 'Filling', 'kemas' => 'Kemas', 'wrapping dan pack cartoning' => 'Wrapping dan Pack Cartoning') as $value => $label) { ?><option value="<?php echo $value; ?>" <?php echo $area === $value ? 'selected' : ''; ?>><?php echo $label; ?></option><?php } ?></select></div>
-          <div class="col-md-5 mb-2"><label class="font-weight-bold mb-1">Cari template mesin</label><input type="search" name="search" value="<?php echo htmlspecialchars($search); ?>" class="form-control" placeholder="Contoh: SIG, Ilapak, FBD"></div>
-          <div class="col-md-3 mb-2"><button class="btn btn-primary btn-block" type="submit"><i class="fa fa-search mr-1"></i> Search</button></div>
-        </form>
-        <div class="d-flex align-items-center justify-content-between mt-4 mb-3"><div><h5 class="mb-1 font-weight-bold" style="color:#1D1D1F;">Template Mesin</h5><small class="text-muted">Pilih mesin untuk mengelola detail part checklist.</small></div><span class="badge badge-light border px-3 py-2"><?php echo count($machine_results); ?> mesin</span></div>
-        <div class="row">
-          <?php if (empty($machine_results)) { ?><div class="col-12"><div class="text-center py-4 text-muted border rounded">Tidak ada template mesin yang sesuai.</div></div><?php } ?>
-          <?php foreach ($machine_results as $machine) { ?>
-            <div class="col-md-6 col-xl-4 mb-3">
-              <a class="master-part-machine-card d-block h-100" href="<?php print_link('master_part/index/' . $machine['key']); ?>">
-                <div class="d-flex align-items-center justify-content-between mb-3"><span class="master-part-machine-icon"><i class="fa fa-cogs"></i></span><span class="badge badge-light border"><?php echo htmlspecialchars(ucwords($machine['area'])); ?></span></div>
-                <strong class="d-block mb-1"><?php echo htmlspecialchars($machine['label']); ?></strong>
-                <small class="text-muted">Kelola part, urutan, foto, dan jadwal shift</small>
-                <span class="master-part-machine-action mt-3">Kelola Part <i class="fa fa-arrow-right ml-1"></i></span>
-              </a>
-            </div>
-          <?php } ?>
+      <div class="card-body p-3 p-md-4">
+        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+          <div><h5 class="mb-0 font-weight-bold" style="color:#1D1D1F; font-size:0.98rem;">Pilih Mesin</h5><small class="text-muted">Klik mesin untuk mengatur daftar part, urutan, foto, dan jadwal shift.</small></div>
+          <span class="badge badge-light border px-3 py-2"><?php echo count($machine_results); ?> mesin</span>
         </div>
+        <?php
+        $area_columns = array(
+          'compounding' => array('label' => 'Compounding', 'color' => '#009639', 'items' => array()),
+          'filling' => array('label' => 'Filling', 'color' => '#86BD40', 'items' => array()),
+          'kemas' => array('label' => 'Kemas', 'color' => '#FF9500', 'items' => array()),
+          'wrapping dan pack cartoning' => array('label' => 'Wrapping & Pack', 'color' => '#0284C7', 'items' => array()),
+        );
+        foreach ($machine_results as $machine) {
+          $area_key = strtolower(trim((string)($machine['area'] ?? '')));
+          if (!isset($area_columns[$area_key])) {
+            $area_columns[$area_key] = array('label' => ucwords($area_key ?: 'Lainnya'), 'color' => '#6E6E73', 'items' => array());
+          }
+          $area_columns[$area_key]['items'][] = $machine;
+        }
+        foreach ($area_columns as &$col_ref) {
+          usort($col_ref['items'], function($a, $b){
+            return strnatcasecmp((string)($a['label'] ?? ''), (string)($b['label'] ?? ''));
+          });
+        }
+        unset($col_ref);
+        $non_empty_columns = array_filter($area_columns, function($col){ return !empty($col['items']); });
+        $col_count = count($non_empty_columns);
+        ?>
+        <?php if (empty($non_empty_columns)) { ?>
+          <div class="text-center py-4 text-muted border rounded">Tidak ada template mesin yang sesuai.</div>
+        <?php } elseif ($col_count === 1) {
+          $only_col = reset($non_empty_columns);
+        ?>
+          <div class="master-part-col-head mb-2">
+            <span class="master-part-col-dot" style="background: <?php echo $only_col['color']; ?>;"></span>
+            <span class="master-part-col-title"><?php echo htmlspecialchars($only_col['label']); ?></span>
+            <span class="master-part-col-count"><?php echo count($only_col['items']); ?></span>
+          </div>
+          <div class="master-part-machine-grid">
+            <?php foreach ($only_col['items'] as $machine) { ?>
+              <a class="master-part-machine-card" href="<?php print_link('master_part/index/' . $machine['key']); ?>">
+                <span class="master-part-machine-info">
+                  <strong class="d-block text-truncate"><?php echo htmlspecialchars($machine['label']); ?></strong>
+                </span>
+                <i class="fa fa-angle-right master-part-machine-chevron" aria-hidden="true"></i>
+              </a>
+            <?php } ?>
+          </div>
+        <?php } else { ?>
+          <div class="master-part-area-columns" style="--mp-cols: <?php echo min(4, $col_count); ?>;">
+            <?php foreach ($non_empty_columns as $col) { ?>
+              <div class="master-part-area-col">
+                <div class="master-part-col-head">
+                  <span class="master-part-col-dot" style="background: <?php echo $col['color']; ?>;"></span>
+                  <span class="master-part-col-title"><?php echo htmlspecialchars($col['label']); ?></span>
+                  <span class="master-part-col-count"><?php echo count($col['items']); ?></span>
+                </div>
+                <div class="master-part-col-list">
+                  <?php foreach ($col['items'] as $machine) { ?>
+                    <a class="master-part-machine-card" href="<?php print_link('master_part/index/' . $machine['key']); ?>">
+                      <span class="master-part-machine-info">
+                        <strong class="d-block text-truncate"><?php echo htmlspecialchars($machine['label']); ?></strong>
+                      </span>
+                      <i class="fa fa-angle-right master-part-machine-chevron" aria-hidden="true"></i>
+                    </a>
+                  <?php } ?>
+                </div>
+              </div>
+            <?php } ?>
+          </div>
+        <?php } ?>
       </div>
     </div>
     <?php } ?>
@@ -121,11 +167,25 @@ $selected_label = isset($machine_keys[$selected_machine]) ? $machine_keys[$selec
   </div>
 </section>
 <style>
-  .master-part-filter-card { border-radius: 16px; background: linear-gradient(135deg, #FFFFFF 0%, #F7FBF7 100%); }
-  .master-part-machine-card { padding: 20px; border: 1px solid #E2E8E3; border-radius: 14px; background: #FFFFFF; color: #1D1D1F; text-decoration: none !important; box-shadow: 0 2px 7px rgba(0,0,0,.035); transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
-  .master-part-machine-card:hover { transform: translateY(-2px); border-color: #86BD40; box-shadow: 0 10px 24px rgba(0, 150, 57, .12); color: #1D1D1F; }
-  .master-part-machine-icon { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; background: #EAF6E8; color: #009639; }
-  .master-part-machine-action { display: block; color: #008435; font-size: .85rem; font-weight: 700; }
+  .master-part-filter-card { border-radius: 14px; }
+  .master-part-area-columns { display: grid; grid-template-columns: repeat(var(--mp-cols, 4), minmax(0, 1fr)); gap: 28px; align-items: start; }
+  .master-part-area-col { min-width: 0; }
+  .master-part-col-head { display: flex; align-items: center; gap: 8px; padding: 0 2px 10px; margin-bottom: 4px; border-bottom: 2px solid rgba(0, 0, 0, 0.08); }
+  .master-part-col-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+  .master-part-col-title { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #3A3A3C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .master-part-col-count { margin-left: auto; font-size: 0.72rem; font-weight: 650; font-variant-numeric: tabular-nums; color: #6E6E73; }
+  .master-part-col-list { display: flex; flex-direction: column; }
+  .master-part-machine-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .master-part-machine-card { display: flex; align-items: center; gap: 10px; padding: 10px 8px; margin: 0 -8px; border-bottom: 1px solid rgba(0, 0, 0, 0.055); border-radius: 8px; background: transparent; color: #1D1D1F; text-decoration: none !important; transition: background-color .14s ease, color .14s ease; }
+  .master-part-col-list .master-part-machine-card:last-child { border-bottom-color: transparent; }
+  .master-part-machine-card:hover { background: var(--ak-mint, #F0F8EC); color: var(--ak-green, #009639); }
+  .master-part-machine-info { min-width: 0; flex: 1; line-height: 1.3; }
+  .master-part-machine-info strong { font-size: 0.88rem; font-weight: 500; }
+  .master-part-machine-card:hover .master-part-machine-info strong { font-weight: 600; }
+  .master-part-machine-chevron { color: #C7C7CC; font-size: 0.92rem; transition: transform .14s ease, color .14s ease; }
+  .master-part-machine-card:hover .master-part-machine-chevron { color: var(--ak-green, #009639); transform: translateX(2px); }
+  @media (max-width: 1199.98px) { .master-part-area-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; } }
+  @media (max-width: 575.98px) { .master-part-area-columns { grid-template-columns: 1fr; gap: 20px; } }
   .master-part-row.dragging { opacity: .4; background: #F0F8EC; }
   .master-part-row.drop-target-above { box-shadow: inset 0 3px 0 0 #009639; }
   .master-part-row.drop-target-below { box-shadow: inset 0 -3px 0 0 #009639; }

@@ -2,171 +2,249 @@
 $page_id = null;
 $comp_model = new SharedController;
 $current_page = $this->set_current_page_link();
+
+$home_areas = array(
+    array(
+        'label' => 'Compounding',
+        'color' => '#009639',
+        'machines' => array(
+            array('path' => 'cosmec', 'label' => 'Cosmec', 'count' => intval($comp_model->getcount_cosmec())),
+            array('path' => 'fbd_glatt', 'label' => 'FBD Glatt', 'count' => intval($comp_model->getcount_fbd_glatt())),
+            array('path' => 'fbd_jaw_chuan', 'label' => 'FBD Jaw Chuan', 'count' => intval($comp_model->getcount_fbd_jaw_chuan())),
+            array('path' => 'granulator', 'label' => 'Granulator', 'count' => intval($comp_model->getcount_granulator())),
+            array('path' => 'mixing_tank', 'label' => 'Mixing Tank', 'count' => intval($comp_model->getcount_mixing_tank())),
+            array('path' => 'storage_tank', 'label' => 'Storage Tank Silverson', 'count' => intval($comp_model->getcount_storage_tank())),
+            array('path' => 'storage_tank_tetrapak', 'label' => 'Storage Tank Tetrapak', 'count' => intval($comp_model->getcount_storage_tank_tetrapak())),
+            array('path' => 'supermixer', 'label' => 'Supermixer', 'count' => intval($comp_model->getcount_supermixer())),
+        ),
+    ),
+    array(
+        'label' => 'Filling',
+        'color' => '#86BD40',
+        'machines' => array(
+            array('path' => 'illapak_1_2', 'label' => 'Ilapak 1 - 2', 'count' => intval($comp_model->getcount_illapak_1_2())),
+            array('path' => 'illapak_3_12', 'label' => 'Ilapak 3 - 12', 'count' => intval($comp_model->getcount_illapak_3_12())),
+            array('path' => 'joeya', 'label' => 'JOYEA', 'count' => intval($comp_model->getcount_joeya())),
+            array('path' => 'sig', 'label' => 'SIG', 'count' => intval($comp_model->getcount_sig())),
+            array('path' => 'unifill_b', 'label' => 'Unifill', 'count' => intval($comp_model->getcount_unifill_b())),
+        ),
+    ),
+    array(
+        'label' => 'Kemas',
+        'color' => '#FF9500',
+        'machines' => array(
+            array('path' => 'jihcheng', 'label' => 'Jihcheng', 'count' => intval($comp_model->getcount_jihcheng())),
+            array('path' => 'jinsung_1_4', 'label' => 'Jinsung 1 - 4', 'count' => intval($comp_model->getcount_jinsung_1_4())),
+            array('path' => 'jinsung_5', 'label' => 'Jinsung 5', 'count' => intval($comp_model->getcount_jinsung_5())),
+        ),
+    ),
+    array(
+        'label' => 'Wrapping & Pack',
+        'color' => '#0284C7',
+        'machines' => array(
+            array('path' => 'best_pack', 'label' => 'Best Pack', 'count' => intval($comp_model->getcount_best_pack())),
+            array('path' => 'check_weigher', 'label' => 'Check Weigher', 'count' => intval($comp_model->getcount_check_weigher())),
+            array('path' => 'chimei', 'label' => 'Chimei', 'count' => intval($comp_model->getcount_chimei())),
+            array('path' => 'conveyor_sig', 'label' => 'Conveyor SIG', 'count' => intval($comp_model->getcount_conveyor_sig())),
+            array('path' => 'temach', 'label' => 'Temach', 'count' => intval($comp_model->getcount_temach())),
+        ),
+    ),
+);
+
+$total_today = 0;
+$active_machines = 0;
+$total_machines = 0;
+foreach ($home_areas as $ha) {
+    foreach ($ha['machines'] as $hm) {
+        $total_today += $hm['count'];
+        $total_machines++;
+        if ($hm['count'] > 0) {
+            $active_machines++;
+        }
+    }
+}
 ?>
-<div>
-    <div  class="">
-        <div class="container">
-            <div class="row ">
-                <div class="col-md-12 comp-grid">
-                    <div class=""></div>
-                </div>
+
+<style>
+.am-home { padding: 8px 0 32px; color: var(--ak-text, #1D1D1F); }
+.am-home-head { gap: 16px; margin-bottom: 18px; }
+.am-home-title { font-size: 1.52rem; font-weight: 650; letter-spacing: -.03em; margin: 0 0 4px; }
+.am-home-sub { color: var(--ak-muted, #6E6E73); font-size: .86rem; margin: 0; }
+.am-home-stats {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.am-home-kpi {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: .84rem;
+    color: var(--ak-muted, #6E6E73);
+}
+.am-home-kpi strong {
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ak-green, #009639);
+}
+.am-home-sep { width: 1px; height: 18px; background: rgba(0, 0, 0, 0.12); }
+
+/* Clean Editorial Directory Sheet (zero nested boxes) */
+.am-home-sheet {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(0, 0, 0, 0.075);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025), 0 8px 24px rgba(15, 23, 42, 0.035), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    padding: 22px 24px;
+}
+.am-home-columns {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px;
+    align-items: start;
+}
+.am-home-col { min-width: 0; }
+.am-home-col-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 4px;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.08);
+}
+.am-home-col-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+.am-home-col-title {
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: #3A3A3C;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.am-home-col-sum {
+    margin-left: auto;
+    font-size: .74rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    color: var(--ak-muted, #6E6E73);
+}
+.am-home-col-sum--active { color: var(--ak-green, #009639); }
+
+.am-home-list { display: flex; flex-direction: column; }
+.am-home-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 8px;
+    margin: 0 -8px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.055);
+    border-radius: 8px;
+    color: var(--ak-text, #1D1D1F);
+    text-decoration: none !important;
+    transition: background-color .14s ease, color .14s ease;
+}
+.am-home-row:last-child { border-bottom-color: transparent; }
+.am-home-row:hover {
+    background: var(--ak-mint, #F0F8EC);
+    color: var(--ak-green, #009639);
+}
+.am-home-row-name {
+    font-size: .88rem;
+    font-weight: 500;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.am-home-row:hover .am-home-row-name { font-weight: 600; }
+.am-home-row-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+.am-home-row-count {
+    font-size: .8rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #AEAEB2;
+    min-width: 22px;
+    text-align: right;
+}
+.am-home-row-count--active {
+    background: var(--ak-green, #009639);
+    color: #FFFFFF;
+    font-size: .72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-align: center;
+}
+.am-home-row-arrow {
+    color: #C7C7CC;
+    font-size: .9rem;
+    transition: transform .14s ease, color .14s ease;
+}
+.am-home-row:hover .am-home-row-arrow {
+    color: var(--ak-green, #009639);
+    transform: translateX(2px);
+}
+
+@media (max-width: 1199.98px) { .am-home-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; } }
+@media (max-width: 575.98px) {
+    .am-home-columns { grid-template-columns: 1fr; gap: 20px; }
+    .am-home-sheet { padding: 16px; }
+}
+</style>
+
+<section class="am-home">
+    <div class="container-fluid">
+        <div class="am-home-head d-flex flex-wrap align-items-end justify-content-between">
+            <div>
+                <h1 class="am-home-title">Daftar Mesin AM</h1>
+                <p class="am-home-sub">Pilih mesin untuk mengisi atau melihat riwayat Autonomous Maintenance hari ini</p>
+            </div>
+            <div class="am-home-stats">
+                <span class="am-home-kpi"><strong><?php echo $total_today; ?></strong> form hari ini</span>
+                <span class="am-home-sep" aria-hidden="true"></span>
+                <span class="am-home-kpi"><strong><?php echo $active_machines; ?>/<?php echo $total_machines; ?></strong> jenis mesin aktif</span>
+                <a class="btn btn-sm btn-outline-primary ml-1" href="<?php print_link('dashboard'); ?>">Buka Dashboard <i class="fa fa-angle-right ml-1"></i></a>
             </div>
         </div>
-    </div>
-    <div  class="">
-        <div class="container">
-            <div class="row ">
-                <div class="col-md-12 comp-grid">
-                    <h4 ><b>Total AM Hari ini</b></h4>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div  class="">
-        <div class="container">
-            <div class="row ">
-                <div class="col-md-12 comp-grid">
-                    <div class="card ">
-                        <div class="card-header p-0 pt-2 px-2">
-                            <ul class="nav  nav-tabs   ">
-                                <li class="nav-item">
-                                    <a class="nav-link active" data-toggle="tab" href="#TabPage-1-Page1" role="tab" aria-selected="true">
-                                        Compounding
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" data-toggle="tab" href="#TabPage-1-Page2" role="tab" aria-selected="true">
-                                        Filling
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" data-toggle="tab" href="#TabPage-1-Page3" role="tab" aria-selected="true">
-                                        Kemas
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" data-toggle="tab" href="#TabPage-1-Page4" role="tab" aria-selected="true">
-                                        Wrapping & Pack Cartoning
-                                    </a>
-                                </li>
-                            </ul>
+
+        <div class="am-home-sheet">
+            <div class="am-home-columns">
+                <?php foreach ($home_areas as $area) {
+                    $area_sum = 0;
+                    foreach ($area['machines'] as $m) { $area_sum += $m['count']; }
+                ?>
+                    <div class="am-home-col">
+                        <div class="am-home-col-head">
+                            <span class="am-home-col-dot" style="background: <?php echo $area['color']; ?>;"></span>
+                            <span class="am-home-col-title"><?php echo htmlspecialchars($area['label']); ?></span>
+                            <span class="am-home-col-sum <?php echo $area_sum > 0 ? 'am-home-col-sum--active' : ''; ?>" title="Total form hari ini"><?php echo $area_sum; ?> form</span>
                         </div>
-                        <div class="card-body">
-                            <div class="tab-content">
-                                <div class="tab-pane show active fade" id="TabPage-1-Page1" role="tabpanel">
-                                    <?php
-                                    $compounding_machines = array(
-                                        array('path' => 'cosmec', 'label' => 'Cosmec', 'count' => $comp_model->getcount_cosmec()),
-                                        array('path' => 'fbd_jaw_chuan', 'label' => 'FBD Jaw Chuan', 'count' => $comp_model->getcount_fbd_jaw_chuan()),
-                                        array('path' => 'fbd_glatt', 'label' => 'FBD Glatt', 'count' => $comp_model->getcount_fbd_glatt()),
-                                        array('path' => 'supermixer', 'label' => 'Supermixer', 'count' => $comp_model->getcount_supermixer()),
-                                        array('path' => 'granulator', 'label' => 'Granulator', 'count' => $comp_model->getcount_granulator()),
-                                        array('path' => 'storage_tank', 'label' => 'Storage Tank Silverson', 'count' => $comp_model->getcount_storage_tank()),
-                                        array('path' => 'storage_tank_tetrapak', 'label' => 'Storage Tank Tetrapak', 'count' => $comp_model->getcount_storage_tank_tetrapak()),
-                                        array('path' => 'mixing_tank', 'label' => 'Mixing Tank', 'count' => $comp_model->getcount_mixing_tank()),
-                                    );
-                                    foreach ($compounding_machines as $cm) {
-                                    ?>
-                                    <a class="animated zoomIn record-count card bg-light text-dark"  href="<?php print_link($cm['path'] . "/") ?>">
-                                        <div class="row">
-                                            <div class="col-2">
-                                                <i class="fa fa-globe"></i>
-                                            </div>
-                                            <div class="col-10">
-                                                <div class="flex-column justify-content align-center">
-                                                    <div class="title"><?php echo $cm['label']; ?></div>
-                                                    <small class=""></small>
-                                                </div>
-                                            </div>
-                                            <h4 class="value"><strong><?php echo $cm['count']; ?></strong></h4>
-                                        </div>
-                                    </a>
-                                    <?php } ?>
-                                </div>
-                                <div class="tab-pane fade" id="TabPage-1-Page2" role="tabpanel">
-                                    <?php
-                                    $filling_machines = array(
-                                        array('path' => 'sig', 'label' => 'SIG', 'count' => $comp_model->getcount_sig()),
-                                        array('path' => 'joeya', 'label' => 'JOYEA', 'count' => $comp_model->getcount_joeya()),
-                                        array('path' => 'illapak_1_2', 'label' => 'Ilapak 1 - 2', 'count' => $comp_model->getcount_illapak_1_2()),
-                                        array('path' => 'illapak_3_12', 'label' => 'Ilapak 3 - 12', 'count' => $comp_model->getcount_illapak_3_12()),
-                                        array('path' => 'unifill_b', 'label' => 'Unifill', 'count' => $comp_model->getcount_unifill_b()),
-                                    );
-                                    foreach ($filling_machines as $fm) {
-                                    ?>
-                                    <a class="animated zoomIn record-count card bg-light text-dark"  href="<?php print_link($fm['path'] . "/") ?>">
-                                        <div class="row">
-                                            <div class="col-2">
-                                                <i class="fa fa-globe"></i>
-                                            </div>
-                                            <div class="col-10">
-                                                <div class="flex-column justify-content align-center">
-                                                    <div class="title"><?php echo $fm['label']; ?></div>
-                                                    <small class=""></small>
-                                                </div>
-                                            </div>
-                                            <h4 class="value"><strong><?php echo $fm['count']; ?></strong></h4>
-                                        </div>
-                                    </a>
-                                    <?php } ?>
-                                </div>
-                                <div class="tab-pane fade" id="TabPage-1-Page3" role="tabpanel">
-                                    <?php
-                                    $kemas_machines = array(
-                                        array('path' => 'jihcheng', 'label' => 'Jihcheng', 'count' => $comp_model->getcount_jihcheng()),
-                                        array('path' => 'jinsung_1_4', 'label' => 'Jinsung 1 - 4', 'count' => $comp_model->getcount_jinsung_1_4()),
-                                        array('path' => 'jinsung_5', 'label' => 'Jinsung 5', 'count' => $comp_model->getcount_jinsung_5()),
-                                    );
-                                    foreach ($kemas_machines as $km) {
-                                    ?>
-                                    <a class="animated zoomIn record-count card bg-light text-dark"  href="<?php print_link($km['path'] . "/") ?>">
-                                        <div class="row">
-                                            <div class="col-2">
-                                                <i class="fa fa-globe"></i>
-                                            </div>
-                                            <div class="col-10">
-                                                <div class="flex-column justify-content align-center">
-                                                    <div class="title"><?php echo $km['label']; ?></div>
-                                                    <small class=""></small>
-                                                </div>
-                                            </div>
-                                            <h4 class="value"><strong><?php echo $km['count']; ?></strong></h4>
-                                        </div>
-                                    </a>
-                                    <?php } ?>
-                                </div>
-                                <div class="tab-pane fade" id="TabPage-1-Page4" role="tabpanel">
-                                    <?php
-                                    $wrapping_pack_machines = array(
-                                        array('path' => 'chimei', 'label' => 'Chimei', 'count' => $comp_model->getcount_chimei()),
-                                        array('path' => 'temach', 'label' => 'Temach', 'count' => $comp_model->getcount_temach()),
-                                        array('path' => 'best_pack', 'label' => 'Best Pack', 'count' => $comp_model->getcount_best_pack()),
-                                        array('path' => 'check_weigher', 'label' => 'Check Weigher', 'count' => $comp_model->getcount_check_weigher()),
-                                        array('path' => 'conveyor_sig', 'label' => 'Conveyor SIG', 'count' => $comp_model->getcount_conveyor_sig()),
-                                    );
-                                    foreach ($wrapping_pack_machines as $wm) {
-                                    ?>
-                                    <a class="animated zoomIn record-count card bg-light text-dark"  href="<?php print_link($wm['path'] . "/") ?>">
-                                        <div class="row">
-                                            <div class="col-2">
-                                                <i class="fa fa-globe"></i>
-                                            </div>
-                                            <div class="col-10">
-                                                <div class="flex-column justify-content align-center">
-                                                    <div class="title"><?php echo $wm['label']; ?></div>
-                                                    <small class=""></small>
-                                                </div>
-                                            </div>
-                                            <h4 class="value"><strong><?php echo $wm['count']; ?></strong></h4>
-                                        </div>
-                                    </a>
-                                    <?php } ?>
-                                </div>
-                            </div>
+                        <div class="am-home-list">
+                            <?php foreach ($area['machines'] as $machine) { ?>
+                                <a class="am-home-row" href="<?php print_link($machine['path'] . '/'); ?>">
+                                    <span class="am-home-row-name"><?php echo htmlspecialchars($machine['label']); ?></span>
+                                    <span class="am-home-row-right">
+                                        <span class="am-home-row-count <?php echo $machine['count'] > 0 ? 'am-home-row-count--active' : ''; ?>" title="Form terisi hari ini"><?php echo $machine['count']; ?></span>
+                                        <i class="fa fa-angle-right am-home-row-arrow" aria-hidden="true"></i>
+                                    </span>
+                                </a>
+                            <?php } ?>
                         </div>
                     </div>
-                </div>
+                <?php } ?>
             </div>
         </div>
     </div>
-</div>
+</section>

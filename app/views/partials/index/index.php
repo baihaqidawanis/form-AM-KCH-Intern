@@ -17,7 +17,7 @@ $comp_model = new SharedController;
                             <span>Kalbe Consumer Health &bull; Site Pulogadung</span>
                         </div>
                         <h1 class="am-login-heading">Autonomous Maintenance</h1>
-                        <p class="am-login-desc">Autonomous Maintenance. Silakan masuk dengan NIK Anda.</p>
+                        <p class="am-login-desc">Silakan masuk menggunakan NIK karyawan Anda.</p>
                     </div>
 
                     <!-- Alerts & Page Errors -->
@@ -114,7 +114,7 @@ $comp_model = new SharedController;
                     </div>
                     <p class="am-motivation-quote">
                         &ldquo;Jangan lupa mengisi Autonomous Maintenance di area masing-masing. Merawat mesin merupakan
-                        kunci keberhasilan produktivitas di tempat kerja &#128170;&rdquo;
+                        kunci keberhasilan produktivitas di tempat kerja.&rdquo;
                     </p>
                 </div>
             </div>
