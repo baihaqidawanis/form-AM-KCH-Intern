@@ -81,23 +81,30 @@ if (!function_exists('get_period_image_src')) {
 ?>
 <section class="page"><div class="container-fluid py-3">
 <?php if (!empty($d['selection_only'])) { ?>
-  <h4>Cetak Check Sheet Periode — <?php echo htmlspecialchars($d['display_name']); ?></h4>
-  <p class="text-muted">Periode 1: 1–7. Periode 2: 8–14. Periode 3: 15–22. Periode 4: 23 sampai akhir bulan.</p>
-  <form class="form-row" method="get" action="<?php print_link($d['machine_key'] . '/period_report'); ?>">
-    <div class="col-md-3 form-group"><label>Mesin</label>
-      <?php if ($single_machine_option) { ?>
-        <input type="hidden" name="mesin" value="<?php echo htmlspecialchars($single_machine_option['value'], ENT_QUOTES, 'UTF-8'); ?>">
-        <input class="form-control" value="<?php echo htmlspecialchars($single_machine_option['label'], ENT_QUOTES, 'UTF-8'); ?>" disabled readonly>
-      <?php } elseif (!empty($machine_options)) { ?>
-        <select required class="custom-select" name="mesin"><option value="">Pilih mesin</option><?php foreach ($machine_options as $o) { ?><option value="<?php echo htmlspecialchars($o['value'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($o['label']); ?></option><?php } ?></select>
-      <?php } else { ?>
-        <div class="alert alert-danger py-2 mb-0">Unit mesin untuk modul ini tidak ditemukan.</div>
-      <?php } ?>
+  <div class="ak-page-head d-flex flex-wrap align-items-center justify-content-between mb-3" style="gap: 12px;">
+    <div>
+      <h4 class="record-title m-0 font-weight-bold">Cetak Check Sheet Periode &mdash; <?php echo htmlspecialchars($d['display_name']); ?></h4>
+      <small class="text-muted">Periode 1: tanggal 1&ndash;7 &middot; Periode 2: tanggal 8&ndash;14 &middot; Periode 3: tanggal 15&ndash;22 &middot; Periode 4: tanggal 23&ndash;akhir bulan</small>
     </div>
-    <div class="col-md-2 form-group"><label>Bulan</label><select class="custom-select" name="month"><?php foreach ($month_names as $n => $name) { ?><option value="<?php echo $n; ?>" <?php echo $n === intval(date('n')) ? 'selected' : ''; ?>><?php echo $name; ?></option><?php } ?></select></div>
-    <div class="col-md-2 form-group"><label>Tahun</label><input class="form-control" type="number" name="year" value="<?php echo date('Y'); ?>" min="2020" max="2100"></div>
-    <div class="col-md-2 form-group"><label>Periode</label><select class="custom-select" name="period"><option value="11">1 (1–7)</option><option value="12">2 (8–14)</option><option value="13">3 (15–22)</option><option value="14">4 (23–akhir bulan)</option></select></div>
-    <div class="col-md-2 form-group align-self-end"><button class="btn btn-primary" <?php echo empty($machine_options) ? 'disabled' : ''; ?>>Tampilkan Check Sheet</button></div>
+    <a class="btn btn-sm btn-outline-secondary" href="<?php print_link($d['machine_key']); ?>"><i class="fa fa-arrow-left mr-1"></i> Kembali</a>
+  </div>
+  <form class="filter-form" method="get" action="<?php print_link($d['machine_key'] . '/period_report'); ?>">
+    <div class="form-row align-items-end">
+      <div class="col-md-4 form-group mb-2"><label class="small font-weight-bold mb-1">Unit Mesin</label>
+        <?php if ($single_machine_option) { ?>
+          <input type="hidden" name="mesin" value="<?php echo htmlspecialchars($single_machine_option['value'], ENT_QUOTES, 'UTF-8'); ?>">
+          <input class="form-control form-control-sm" value="<?php echo htmlspecialchars($single_machine_option['label'], ENT_QUOTES, 'UTF-8'); ?>" disabled readonly>
+        <?php } elseif (!empty($machine_options)) { ?>
+          <select required class="custom-select custom-select-sm" name="mesin"><option value="">Pilih mesin ...</option><?php foreach ($machine_options as $o) { ?><option value="<?php echo htmlspecialchars($o['value'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($o['label']); ?></option><?php } ?></select>
+        <?php } else { ?>
+          <div class="alert alert-danger py-1 px-2 mb-0 small">Unit mesin untuk modul ini tidak ditemukan.</div>
+        <?php } ?>
+      </div>
+      <div class="col-md-2 form-group mb-2"><label class="small font-weight-bold mb-1">Bulan</label><select class="custom-select custom-select-sm" name="month"><?php foreach ($month_names as $n => $name) { ?><option value="<?php echo $n; ?>" <?php echo $n === intval(date('n')) ? 'selected' : ''; ?>><?php echo $name; ?></option><?php } ?></select></div>
+      <div class="col-md-2 form-group mb-2"><label class="small font-weight-bold mb-1">Tahun</label><input class="form-control form-control-sm" type="number" name="year" value="<?php echo date('Y'); ?>" min="2020" max="2100"></div>
+      <div class="col-md-2 form-group mb-2"><label class="small font-weight-bold mb-1">Periode</label><select class="custom-select custom-select-sm" name="period"><option value="11">1 (1&ndash;7)</option><option value="12">2 (8&ndash;14)</option><option value="13">3 (15&ndash;22)</option><option value="14">4 (23&ndash;akhir bulan)</option></select></div>
+      <div class="col-md-2 form-group mb-2"><button class="btn btn-primary btn-sm btn-block ml-0" style="min-height: 34px; justify-content: center;" <?php echo empty($machine_options) ? 'disabled' : ''; ?>><i class="fa fa-file-text-o mr-1"></i> Tampilkan</button></div>
+    </div>
   </form>
 <?php } else { 
   $part_count = count($d['parts'] ?? array());

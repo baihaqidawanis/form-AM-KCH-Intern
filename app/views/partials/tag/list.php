@@ -19,80 +19,43 @@ $show_pagination = $this->show_pagination;
     <?php
     if( $show_header == true ){
     ?>
-    <div  class="bg-light p-3 mb-3">
-        <div class="container-fluid">
-            <div class="row ">
-                <div class="col ">
-                    <h4 class="record-title">Tag</h4>
-                </div>
-                <div class="col-sm-3 ">
-                    <a  class="btn btn btn-primary my-1" href="<?php print_link("tag/add") ?>">
-                        <i class="fa fa-plus"></i>                              
-                        Add New Tag 
-                    </a>
-                </div>
-                <div class="col-sm-4 ">
-                    <form  class="search" action="<?php print_link('tag'); ?>" method="get">
-                        <div class="input-group">
-                            <input value="<?php echo get_value('search'); ?>" class="form-control" type="text" name="search"  placeholder="Search" />
-                                <div class="input-group-append">
-                                    <button class="btn btn-primary"><i class="fa fa-search"></i></button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                    <div class="col-md-12 comp-grid">
-                        <div class="">
-                            <!-- Page bread crumbs components-->
-                            <?php
-                            if(!empty($field_name) || !empty($_GET['search'])){
-                            ?>
-                            <hr class="sm d-block d-sm-none" />
-                            <nav class="page-header-breadcrumbs mt-2" aria-label="breadcrumb">
-                                <ul class="breadcrumb m-0 p-1">
-                                    <?php
-                                    if(!empty($field_name)){
-                                    ?>
-                                    <li class="breadcrumb-item">
-                                        <a class="text-decoration-none" href="<?php print_link('tag'); ?>">
-                                            <i class="fa fa-angle-left"></i>
-                                        </a>
-                                    </li>
-                                    <li class="breadcrumb-item">
-                                        <?php echo (get_value("tag") ? get_value("tag")  :  make_readable($field_name)); ?>
-                                    </li>
-                                    <li  class="breadcrumb-item active text-capitalize font-weight-bold">
-                                        <?php echo (get_value("label") ? get_value("label")  :  make_readable(urldecode($field_value))); ?>
-                                    </li>
-                                    <?php 
-                                    }   
-                                    ?>
-                                    <?php
-                                    if(get_value("search")){
-                                    ?>
-                                    <li class="breadcrumb-item">
-                                        <a class="text-decoration-none" href="<?php print_link('tag'); ?>">
-                                            <i class="fa fa-angle-left"></i>
-                                        </a>
-                                    </li>
-                                    <li class="breadcrumb-item text-capitalize">
-                                        Search
-                                    </li>
-                                    <li  class="breadcrumb-item active text-capitalize font-weight-bold"><?php echo get_value("search"); ?></li>
-                                    <?php
-                                    }
-                                    ?>
-                                </ul>
-                            </nav>
-                            <!--End of Page bread crumbs components-->
-                            <?php
-                            }
-                            ?>
+    <div class="container-fluid">
+        <div class="ak-page-head d-flex flex-wrap align-items-center justify-content-between mb-3" style="gap: 12px;">
+            <div>
+                <h4 class="record-title m-0 font-weight-bold">Master Tag</h4>
+                <small class="text-muted">Daftar kategori tag kendala pada form Autonomous Maintenance</small>
+            </div>
+            <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+                <form class="search" action="<?php print_link('tag'); ?>" method="get">
+                    <div class="input-group input-group-sm">
+                        <input value="<?php echo get_value('search'); ?>" class="form-control form-control-sm" type="text" name="search" placeholder="Cari tag..." />
+                        <div class="input-group-append">
+                            <button class="btn btn-primary btn-sm" type="submit"><i class="fa fa-search"></i></button>
                         </div>
                     </div>
-                </div>
+                </form>
+                <a class="btn btn-primary btn-sm" href="<?php print_link("tag/add") ?>">
+                    <i class="fa fa-plus mr-1"></i> Add New Tag
+                </a>
             </div>
         </div>
+        <?php if(!empty($field_name) || !empty($_GET['search'])){ ?>
+        <nav class="page-header-breadcrumbs mb-3" aria-label="breadcrumb">
+            <ul class="breadcrumb m-0 p-1">
+                <?php if(!empty($field_name)){ ?>
+                <li class="breadcrumb-item"><a class="text-decoration-none" href="<?php print_link('tag'); ?>"><i class="fa fa-angle-left"></i></a></li>
+                <li class="breadcrumb-item"><?php echo (get_value("tag") ? get_value("tag") : make_readable($field_name)); ?></li>
+                <li class="breadcrumb-item active text-capitalize font-weight-bold"><?php echo (get_value("label") ? get_value("label") : make_readable(urldecode($field_value))); ?></li>
+                <?php } ?>
+                <?php if(get_value("search")){ ?>
+                <li class="breadcrumb-item"><a class="text-decoration-none" href="<?php print_link('tag'); ?>"><i class="fa fa-angle-left"></i></a></li>
+                <li class="breadcrumb-item text-capitalize">Search</li>
+                <li class="breadcrumb-item active text-capitalize font-weight-bold"><?php echo get_value("search"); ?></li>
+                <?php } ?>
+            </ul>
+        </nav>
+        <?php } ?>
+    </div>
         <?php
         }
         ?>
@@ -114,9 +77,9 @@ $show_pagination = $this->show_pagination;
                                                     </label>
                                                 </th>
                                                 <th class="td-sno">#</th>
-                                                <th  class="td-id"> Id</th>
-                                                <th  class="td-kategori_tag"> Kategori Tag</th>
-                                                <th class="td-btn"></th>
+                                                <th  class="td-id">ID</th>
+                                                <th  class="td-kategori_tag">Kategori Tag</th>
+                                                <th class="td-btn">Aksi</th>
                                             </tr>
                                         </thead>
                                         <?php

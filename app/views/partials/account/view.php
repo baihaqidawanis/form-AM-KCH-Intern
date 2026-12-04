@@ -45,7 +45,7 @@ $status = $data['account_status'] ?? '-'; $status_class = strtolower($status) ==
                   <tr><th>Area</th><td><?php echo htmlspecialchars($data['area'] ?? '-'); ?></td></tr>
                   <tr><th>Status</th><td><span class="badge badge-<?php echo $status_class; ?>"><?php echo htmlspecialchars($status); ?></span></td></tr>
                   <tr><th>Role</th><td><?php echo htmlspecialchars($role_label); ?></td></tr>
-                  <tr><th>Paraf Digital</th><td><?php if (!empty($data['paraf_image'])) { ?><img src="<?php echo htmlspecialchars($data['paraf_image'], ENT_QUOTES, 'UTF-8'); ?>" class="rounded bg-white border p-1" style="height:36px;object-fit:contain" alt="Paraf Digital"><?php } else { ?><span class="badge badge-light border px-2 py-1"><?php echo htmlspecialchars($data['user_initials'] ?: 'Belum diatur'); ?></span><?php } ?></td></tr>
+                  <tr><th>Paraf Digital</th><td><?php if (!empty($data['paraf_image'])) { ?><img src="<?php echo htmlspecialchars($data['paraf_image'], ENT_QUOTES, 'UTF-8'); ?>" class="rounded bg-white border p-1 ak-paraf-paper" style="height:36px;object-fit:contain" alt="Paraf Digital"><?php } else { ?><span class="badge badge-light border px-2 py-1"><?php echo htmlspecialchars($data['user_initials'] ?: 'Belum diatur'); ?></span><?php } ?></td></tr>
                 </table>
               </div>
               <div class="tab-pane fade" id="account-paraf"><?php $this->render_page('account/paraf'); ?></div>

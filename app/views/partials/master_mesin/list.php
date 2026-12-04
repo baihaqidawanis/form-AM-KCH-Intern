@@ -46,7 +46,7 @@ $csrf_token = Csrf::$token;
                             ?>
                                 <tr>
                                     <td class="text-center align-middle font-weight-bold"><?php echo $no++; ?></td>
-                                    <td class="align-middle font-weight-bold" style="color: #1D1D1F; font-size: 0.92rem;">
+                                    <td class="align-middle font-weight-bold" style="color: var(--ak-text, #1D1D1F); font-size: 0.92rem;">
                                         <?php echo htmlspecialchars($row['nama_mesin'] ?? '-'); ?>
                                     </td>
                                     <td class="align-middle text-muted">

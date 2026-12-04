@@ -11,6 +11,15 @@
 	<head>
 <meta name="csrf-token" content="<?php echo htmlspecialchars(Csrf::$token, ENT_QUOTES, 'UTF-8'); ?>">
 <meta name="csp-nonce" content="<?php echo SecurityHeaders::nonce(); ?>">
+		<script nonce="<?php echo SecurityHeaders::nonce(); ?>">
+			(function(){
+				try {
+					if (localStorage.getItem('ak-theme') === 'dark') {
+						document.documentElement.setAttribute('data-theme', 'dark');
+					}
+				} catch (e) {}
+			})();
+		</script>
 		<title><?php echo $page_title; ?></title>
 		<meta http-equiv="content-type" content="text/html;charset=utf-8" />
 		<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
@@ -165,6 +174,39 @@
 			</div>
 		</div>
 		<script nonce="<?php echo SecurityHeaders::nonce(); ?>">
+			(function(){
+				function syncThemeButton(){
+					var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+					var btn = document.getElementById('akThemeToggle');
+					if (btn) {
+						btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+						btn.setAttribute('title', isDark ? 'Ubah ke Mode Terang' : 'Ubah ke Mode Gelap');
+						var icon = btn.querySelector('i');
+						if (icon) { icon.className = isDark ? 'fa fa-sun-o' : 'fa fa-moon-o'; }
+					}
+					var meta = document.querySelector('meta[name="theme-color"]');
+					if (meta) { meta.setAttribute('content', isDark ? '#141816' : '#FFFFFF'); }
+				}
+				document.addEventListener('DOMContentLoaded', function(){
+					syncThemeButton();
+					var btn = document.getElementById('akThemeToggle');
+					if (btn) {
+						btn.addEventListener('click', function(){
+							var nextDark = document.documentElement.getAttribute('data-theme') !== 'dark';
+							if (nextDark) {
+								document.documentElement.setAttribute('data-theme', 'dark');
+							} else {
+								document.documentElement.removeAttribute('data-theme');
+							}
+							try { localStorage.setItem('ak-theme', nextDark ? 'dark' : 'light'); } catch (e) {}
+							syncThemeButton();
+							try {
+								window.dispatchEvent(new CustomEvent('ak-theme-change', { detail: { theme: nextDark ? 'dark' : 'light' } }));
+							} catch (e) {}
+						});
+					}
+				});
+			})();
 			var siteAddr = '<?php echo SITE_ADDR; ?>';
 			var defaultPageLimit = <?php echo MAX_RECORD_COUNT; ?>;
 			var csrfToken = '<?php echo Csrf :: $token; ?>';

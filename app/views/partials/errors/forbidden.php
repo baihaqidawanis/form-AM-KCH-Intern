@@ -1,21 +1,14 @@
-<style>
-	.info-head h1 {
-		font-size: 172px;
-		font-weight: bold;
-		color: red;
-	}
-</style>
-<div class="container">
-	<div class="info-head text-center">
-		<h1 class="my-3">403</h1>
-		<h2 class="text-muted">Resource Access Forbidden!</h2>
-	</div>
-	<div class="my-3">
-		<div class="text-center">
-			<h2 class="text-danger mb-2">You are not authorized to access this page!</h2>
-			<div class="text-muted"><small>Please contact system administrator for more information</small></div>
-			<hr />
-			<a href="<?php print_link(HOME_PAGE); ?>" class="btn btn-primary">Go to home page</a>
+<div class="container py-5">
+	<div class="row justify-content-center">
+		<div class="col-md-7 col-lg-5">
+			<div class="card text-center">
+				<div class="card-body p-4 p-md-5">
+					<span class="badge badge-danger px-3 py-2 mb-3" style="font-size: 0.85rem;">Error 403</span>
+					<h3 class="font-weight-bold mb-2">Akses Ditolak</h3>
+					<p class="text-muted small mb-4">Anda tidak memiliki izin untuk membuka halaman ini. Hubungi Administrator sistem jika Anda memerlukan akses.</p>
+					<a href="<?php print_link(HOME_PAGE); ?>" class="btn btn-primary px-4"><i class="fa fa-home mr-1"></i> Kembali ke Beranda</a>
+				</div>
+			</div>
 		</div>
 	</div>
 </div>

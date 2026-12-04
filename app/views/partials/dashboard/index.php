@@ -1181,6 +1181,14 @@ if ($period_total > 0) {
         }
 
         var initial = buildChartConfig(currentMode);
+        function getChartPalette(){
+            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            return {
+                text: isDark ? '#9AA69E' : '#6E6E73',
+                grid: isDark ? 'rgba(255,255,255,0.075)' : 'rgba(0,0,0,0.045)'
+            };
+        }
+        var pal = getChartPalette();
         var trendChart = new Chart(canvas.getContext('2d'), {
             type: 'bar',
             data: { labels: labels, datasets: initial.datasets },
@@ -1188,7 +1196,7 @@ if ($period_total > 0) {
                 responsive: true,
                 maintainAspectRatio: false,
                 animation: { duration: 340 },
-                legend: { position: 'bottom', labels: { boxWidth: 10, fontColor: '#6E6E73', fontSize: 11, padding: 14 } },
+                legend: { position: 'bottom', labels: { boxWidth: 10, fontColor: pal.text, fontSize: 11, padding: 14 } },
                 tooltips: {
                     mode: 'index', intersect: false,
                     callbacks: {
@@ -1206,7 +1214,7 @@ if ($period_total > 0) {
                         categoryPercentage: 0.78,
                         gridLines: { display: false },
                         ticks: {
-                            fontColor: '#6E6E73',
+                            fontColor: pal.text,
                             fontSize: 10,
                             maxRotation: <?php echo $days === 30 ? 45 : 0; ?>,
                             minRotation: 0
@@ -1218,15 +1226,23 @@ if ($period_total > 0) {
                             stepSize: 1,
                             min: 0,
                             suggestedMax: initial.ceiling,
-                            fontColor: '#6E6E73',
+                            fontColor: pal.text,
                             userCallback: function(value){
                                 if(Math.floor(value) === value){ return value; }
                             }
                         },
-                        gridLines: { color: 'rgba(0,0,0,0.045)', drawBorder: false }
+                        gridLines: { color: pal.grid, drawBorder: false }
                     }]
                 }
             }
+        });
+        window.addEventListener('ak-theme-change', function(){
+            var nextPal = getChartPalette();
+            trendChart.options.legend.labels.fontColor = nextPal.text;
+            trendChart.options.scales.xAxes[0].ticks.fontColor = nextPal.text;
+            trendChart.options.scales.yAxes[0].ticks.fontColor = nextPal.text;
+            trendChart.options.scales.yAxes[0].gridLines.color = nextPal.grid;
+            trendChart.update(0);
         });
 
         function syncCallout(){

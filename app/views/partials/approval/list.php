@@ -93,56 +93,56 @@ $approval_badge = function ($machine_key) use ($pending_counts) {
                                 <div class="tab-pane show active fade" id="TabPage-1-Page1" role="tabpanel">
                                     <div class=" ">
                                         <?php
-                                        $this->render_page("cosmec/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("cosmec/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane fade" id="TabPage-1-Page2" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("fbd_jaw_chuan/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("fbd_jaw_chuan/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane fade" id="TabPage-1-Page3" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("fbd_glatt/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("fbd_glatt/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane fade" id="TabPage-1-Page4" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("supermixer/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("supermixer/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane fade" id="TabPage-1-Page8" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("granulator/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("granulator/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane fade" id="TabPage-1-Page5" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("storage_tank/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("storage_tank/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane fade" id="TabPage-1-Page7" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("storage_tank_tetrapak/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("storage_tank_tetrapak/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane fade" id="TabPage-1-Page6" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("mixing_tank/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("mixing_tank/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
@@ -188,35 +188,35 @@ $approval_badge = function ($machine_key) use ($pending_counts) {
                                 <div class="tab-pane show active fade" id="TabPage-2-Page1" role="tabpanel">
                                     <div class=" ">
                                         <?php
-                                        $this->render_page("sig/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("sig/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane  fade" id="TabPage-2-Page2" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("joeya/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("joeya/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane  fade" id="TabPage-2-Page3" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("illapak_1_2/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("illapak_1_2/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane  fade" id="TabPage-2-Page4" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("illapak_3_12/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("illapak_3_12/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane  fade" id="TabPage-2-Page5" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("unifill_b/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("unifill_b/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
@@ -252,21 +252,21 @@ $approval_badge = function ($machine_key) use ($pending_counts) {
                                 <div class="tab-pane show active fade" id="TabPage-3-Page1" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("jihcheng/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("jihcheng/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane  fade" id="TabPage-3-Page2" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("jinsung_1_4/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("jinsung_1_4/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane  fade" id="TabPage-3-Page3" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("jinsung_5/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("jinsung_5/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
@@ -312,35 +312,35 @@ $approval_badge = function ($machine_key) use ($pending_counts) {
                                 <div class="tab-pane show active fade" id="TabPage-4-Page1" role="tabpanel">
                                     <div class=" ">
                                         <?php
-                                        $this->render_page("chimei/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("chimei/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane  fade" id="TabPage-4-Page2" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("temach/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("temach/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane  fade" id="TabPage-4-Page3" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("best_pack/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("best_pack/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane  fade" id="TabPage-4-Page4" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("check_weigher/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("check_weigher/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane  fade" id="TabPage-4-Page5" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("conveyor_sig/list2?limit_count=20" , array( 'show_header' => false ));
+                                        $this->render_page("conveyor_sig/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>

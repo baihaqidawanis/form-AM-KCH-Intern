@@ -19,7 +19,7 @@ $has_valid_paraf = is_valid_base64_png_data_uri($paraf_image);
             <div class="card bg-light border-0 shadow-none h-100">
                 <div class="card-body text-center d-flex flex-column justify-content-center">
                     <h6 class="text-muted text-uppercase mb-3" style="font-size: 11px; letter-spacing: 0.5px;">Paraf Aktif Saat Ini</h6>
-                    <div class="p-3 bg-white border rounded mb-3 mx-auto d-flex align-items-center justify-content-center" style="width: 240px; height: 110px; border-style: dashed !important;">
+                    <div class="p-3 bg-white border rounded mb-3 mx-auto d-flex align-items-center justify-content-center ak-paraf-paper" style="width: 240px; height: 110px; border-style: dashed !important;">
                         <?php if ($has_valid_paraf) { ?>
                             <img id="current-paraf-preview" src="<?php echo htmlspecialchars($paraf_image, ENT_QUOTES, 'UTF-8'); ?>" style="max-width: 100%; max-height: 100%; object-fit: contain;" alt="Paraf Digital">
                         <?php } else { ?>
@@ -39,7 +39,7 @@ $has_valid_paraf = is_valid_base64_png_data_uri($paraf_image);
                     <label class="font-weight-bold" style="font-size: 13px;">
                         Gambar Paraf Baru (Gunakan Touchscreen atau Mouse):
                     </label>
-                    <div style="border: 2px dashed #007bff; border-radius: 6px; background: #fafcff; touch-action: none; position: relative;">
+                    <div class="ak-paraf-paper" style="border: 2px dashed #007bff; border-radius: 8px; background: #fafcff; touch-action: none; position: relative;">
                         <canvas id="paraf-canvas" width="380" height="150" style="width: 100%; height: 150px; cursor: crosshair; display: block;"></canvas>
                         <div id="canvas-placeholder" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #aaa; pointer-events: none; font-size: 12px;">
                             <i class="fa fa-hand-pointer-o mr-1"></i> Gambar paraf Anda di kotak ini

@@ -23,29 +23,34 @@ if (!empty($header_pict)) {
         <a class="navbar-brand" href="<?php print_link(HOME_PAGE) ?>">
             <img class="img-responsive" src="<?php print_link(SITE_LOGO . '?v=' . time()); ?>" style="max-height: 38px; margin-right: 8px; vertical-align: middle;" /> <?php echo SITE_NAME ?>
         </a>
-        <?php 
-        if(user_login_status() == true ){ 
-        ?>
-        <button type="button" class="navbar-toggler" data-toggle="collapse" data-target=".navbar-responsive-collapse">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="navbar-collapse collapse navbar-responsive-collapse">
-            <ul class="navbar-nav ml-auto">
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
-                        <span class="avatar-icon"><?php if ($header_avatar) { ?><img src="<?php echo htmlspecialchars($header_avatar, ENT_QUOTES, 'UTF-8'); ?>" alt="" style="width:24px;height:24px;border-radius:50%;object-fit:cover"><?php } else { ?><i class="fa fa-user"></i><?php } ?></span>
-                        <span><?php echo ucwords(get_active_user('nama', USER_NAME)); ?></span>
-                    </a>
-                    <ul class="dropdown-menu">
-                        <a class="dropdown-item" href="<?php print_link('account') ?>"><i class="fa fa-user"></i> My Account</a>
-                        <a data-csrf-action="post" class="dropdown-item" href="<?php print_link('index/logout?csrf_token=' . Csrf::$token) ?>"><i class="fa fa-sign-out"></i> Logout</a>
-                    </ul>
-                </li>
-            </ul>
+        <div class="d-flex align-items-center ml-auto" style="gap: 8px;">
+            <button type="button" id="akThemeToggle" class="ak-theme-toggle" title="Ubah ke Mode Gelap" aria-label="Ubah tema tampilan" aria-pressed="false">
+                <i class="fa fa-moon-o" aria-hidden="true"></i>
+            </button>
+            <?php 
+            if(user_login_status() == true ){ 
+            ?>
+            <button type="button" class="navbar-toggler" data-toggle="collapse" data-target=".navbar-responsive-collapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="navbar-collapse collapse navbar-responsive-collapse flex-grow-0">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
+                            <span class="avatar-icon"><?php if ($header_avatar) { ?><img src="<?php echo htmlspecialchars($header_avatar, ENT_QUOTES, 'UTF-8'); ?>" alt="" style="width:24px;height:24px;border-radius:50%;object-fit:cover"><?php } else { ?><i class="fa fa-user"></i><?php } ?></span>
+                            <span><?php echo ucwords(get_active_user('nama', USER_NAME)); ?></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-right">
+                            <a class="dropdown-item" href="<?php print_link('account') ?>"><i class="fa fa-user"></i> My Account</a>
+                            <a data-csrf-action="post" class="dropdown-item" href="<?php print_link('index/logout?csrf_token=' . Csrf::$token) ?>"><i class="fa fa-sign-out"></i> Logout</a>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <?php 
+            } 
+            ?>
         </div>
-        <?php 
-        } 
-        ?>
     </div>
 </div>
 <?php 
