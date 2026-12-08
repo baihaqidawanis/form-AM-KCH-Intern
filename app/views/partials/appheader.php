@@ -21,7 +21,8 @@ if (!empty($header_pict)) {
         } 
         ?>
         <a class="navbar-brand" href="<?php print_link(HOME_PAGE) ?>">
-            <img class="img-responsive" src="<?php print_link(SITE_LOGO . '?v=' . time()); ?>" style="max-height: 38px; margin-right: 8px; vertical-align: middle;" /> <?php echo SITE_NAME ?>
+            <?php $logo_ver = @filemtime(ROOT . SITE_LOGO) ?: '1'; ?>
+            <img class="img-responsive" src="<?php print_link(SITE_LOGO . '?v=' . $logo_ver); ?>" style="max-height: 38px; margin-right: 8px; vertical-align: middle;" /> <?php echo SITE_NAME ?>
         </a>
         <div class="d-flex align-items-center ml-auto" style="gap: 8px;">
             <button type="button" id="akThemeToggle" class="ak-theme-toggle" title="Ubah ke Mode Gelap" aria-label="Ubah tema tampilan" aria-pressed="false">

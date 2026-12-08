@@ -23,6 +23,12 @@ class Menu
 		),
 
 		array(
+			'path' => 'leaderboard',
+			'label' => 'Leaderboard AM',
+			'icon' => '<i class="fa fa-trophy "></i>'
+		),
+
+		array(
 			'path' => '/',
 			'label' => 'Compounding',
 			'icon' => '<i class="fa fa-gears "></i>',

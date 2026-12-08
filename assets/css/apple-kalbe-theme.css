@@ -2195,8 +2195,7 @@ html[data-theme="dark"] .custom-control-label::before {
 
 html[data-theme="dark"] .btn-primary,
 html[data-theme="dark"] .btn-success,
-html[data-theme="dark"] .btn-info,
-html[data-theme="dark"] .am-queue-action {
+html[data-theme="dark"] .btn-info {
     background-color: #009639 !important;
     border-color: #009639 !important;
     color: #FFFFFF !important;
@@ -2204,8 +2203,7 @@ html[data-theme="dark"] .am-queue-action {
 
 html[data-theme="dark"] .btn-primary:hover,
 html[data-theme="dark"] .btn-success:hover,
-html[data-theme="dark"] .btn-info:hover,
-html[data-theme="dark"] .am-queue-action:hover {
+html[data-theme="dark"] .btn-info:hover {
     background-color: #00AD42 !important;
     border-color: #00AD42 !important;
 }

@@ -50,10 +50,10 @@ $escape = function($value){
 };
 
 $area_colors = array(
-    'Compounding' => '#009639',
-    'Filling' => '#86BD40',
-    'Kemas' => '#FF9500',
-    'Wrapping & Pack Cartoning' => '#0284C7',
+    'Compounding' => '#007A33',
+    'Filling' => '#5EA832',
+    'Kemas' => '#475569',
+    'Wrapping & Pack Cartoning' => '#94A3B8',
 );
 $area_short = array(
     'Compounding' => 'Compounding',
@@ -139,26 +139,28 @@ if ($period_total > 0) {
 
 <style>
 .am-dashboard { color: var(--ak-text, #1D1D1F); padding: 6px 0 30px; }
+.am-dashboard.is-loading .am-exec-grid,
+.am-dashboard.is-loading .am-monitor-split { opacity: .52; pointer-events: none; transition: opacity .16s ease; }
 .am-dashboard-header { gap: 16px; margin-bottom: 18px; }
 .am-dashboard-title { font-size: 1.55rem; font-weight: 650; letter-spacing: -.03em; margin: 0 0 4px; color: var(--ak-text, #1D1D1F); }
 .am-dashboard-subtitle { color: var(--ak-muted, #6E6E73); font-size: .85rem; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.am-exec-pill {
+.am-exec-status {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    font-size: .75rem;
-    font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: var(--ak-mint, #F0F8EC);
-    border: 1px solid var(--ak-mint-border, #D1EBB8);
-    color: var(--ak-green, #009639);
+    gap: 6px;
+    font-size: .8rem;
+    font-weight: 500;
+    color: var(--ak-muted, #6E6E73);
 }
-.am-exec-pill--warn {
-    background: #FEECEB;
-    border-color: #F9CCC8;
-    color: #C92A2A;
+.am-exec-status--warn { color: #B42318; font-weight: 600; }
+.am-exec-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ak-green, #009639);
+    flex: 0 0 auto;
 }
+.am-exec-status--warn .am-exec-status-dot { background: #DC2626; }
 
 /* Segmented period switcher */
 .am-period-toggle {
@@ -266,11 +268,15 @@ if ($period_total > 0) {
     text-align: right;
 }
 .am-approval-pct {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: 700;
     color: var(--ak-green, #009639);
     font-variant-numeric: tabular-nums;
     line-height: 1.1;
+}
+.am-approval-pct--muted {
+    color: var(--ak-muted, #6E6E73);
+    font-weight: 600;
 }
 .am-approval-cap {
     font-size: .75rem;
@@ -290,20 +296,20 @@ if ($period_total > 0) {
 }
 .am-seg-meta strong { color: var(--ak-text, #1D1D1F); font-variant-numeric: tabular-nums; }
 .am-seg-track {
-    height: 7px;
+    height: 5px;
     border-radius: 999px;
-    background: rgba(0, 0, 0, 0.06);
+    background: rgba(0, 0, 0, 0.065);
     display: flex;
     overflow: hidden;
     gap: 2px;
 }
 .am-seg-ok {
-    background: linear-gradient(90deg, var(--ak-green, #009639), var(--ak-green-accent, #86BD40));
+    background: var(--ak-green, #008736);
     height: 100%;
     border-radius: 999px;
 }
 .am-seg-nok {
-    background: #FF3B30;
+    background: #DC2626;
     height: 100%;
     border-radius: 999px;
 }
@@ -423,18 +429,18 @@ if ($period_total > 0) {
     border-radius: 999px;
 }
 .am-shift-track {
-    height: 6px;
+    height: 4px;
     border-radius: 999px;
-    background: rgba(0, 0, 0, 0.055);
+    background: rgba(0, 0, 0, 0.065);
     overflow: hidden;
 }
 .am-shift-fill {
     height: 100%;
     border-radius: 999px;
-    background: var(--ak-green, #009639);
+    background: var(--ak-green, #007A33);
 }
-.am-shift-fill--2 { background: #4DAE3F; }
-.am-shift-fill--3 { background: var(--ak-green-accent, #86BD40); }
+.am-shift-fill--2 { background: #475569; }
+.am-shift-fill--3 { background: #94A3B8; }
 .am-coverage-foot {
     padding-top: 12px;
     border-top: 1px solid rgba(0, 0, 0, 0.065);
@@ -538,57 +544,82 @@ if ($period_total > 0) {
 }
 
 .am-alert-count {
-    background: #FEECEB;
-    border: 1px solid #F9CCC8;
+    background: rgba(180, 35, 24, 0.08);
+    border: 1px solid rgba(180, 35, 24, 0.18);
     border-radius: 999px;
-    color: #C92A2A;
+    color: #B42318;
     display: inline-flex;
     align-items: center;
     font-size: .72rem;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
     line-height: 1.2;
     padding: 3px 9px;
     white-space: nowrap;
 }
+.am-monitor-pane--queue .am-pane-head {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.055);
+    padding-bottom: 12px;
+}
 .am-queue {
     list-style: none;
     margin: 0;
-    padding: 4px 20px 16px;
-    max-height: 296px;
+    padding: 4px 20px 14px;
+    max-height: 292px;
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: rgba(0,0,0,.18) transparent;
+    scrollbar-color: rgba(0,0,0,.16) transparent;
 }
 .am-queue::-webkit-scrollbar { width: 5px; }
-.am-queue::-webkit-scrollbar-thumb { background-color: rgba(0,0,0,.18); border-radius: 999px; }
+.am-queue::-webkit-scrollbar-thumb { background-color: rgba(0,0,0,.16); border-radius: 999px; }
 .am-queue-item {
     align-items: center;
     border-bottom: 1px solid rgba(0, 0, 0, 0.055);
     display: flex;
-    gap: 10px;
+    gap: 12px;
     justify-content: space-between;
-    padding: 11px 0;
+    padding: 12px 0;
 }
 .am-queue-item:last-child { border-bottom: 0; }
 .am-queue-main { min-width: 0; flex: 1; }
-.am-queue-machine { color: #1D1D1F; font-size: .86rem; font-weight: 650; margin: 0 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.am-queue-meta { color: var(--ak-muted, #6E6E73); font-size: .75rem; }
-.am-queue-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-.am-queue-badge { border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; font-size: .68rem; font-weight: 650; line-height: 1.2; padding: 2.5px 8px; }
-.am-queue-badge--nok { background: #FEECEB; border: 1px solid #FCD4D0; color: #C92A2A; }
-.am-queue-badge--pending { background: #FFF6E5; border: 1px solid #FFE4B5; color: #A75E00; }
-.am-queue-badge--overdue { background: #FFFFFF; border: 1px solid #F5C2C0; color: #B42318; }
+.am-queue-machine { color: var(--ak-text, #1D1D1F); font-size: .86rem; font-weight: 650; margin: 0 0 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am-queue-meta { color: var(--ak-muted, #6E6E73); font-size: .75rem; line-height: 1.4; }
+.am-queue-signal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    font-size: .73rem;
+    color: var(--ak-muted, #6E6E73);
+}
+.am-queue-nok-txt {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 650;
+    color: #B42318;
+}
+.am-queue-nok-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #DC2626;
+    flex: 0 0 auto;
+}
+.am-queue-sep { color: rgba(0, 0, 0, 0.22); }
+.am-queue-overdue-txt { color: #9A3412; font-weight: 600; }
 .am-queue-action {
     align-items: center;
-    background: var(--ak-green, #009639) !important;
-    border: 1px solid var(--ak-green, #009639) !important;
+    background: transparent !important;
+    border: 1px solid rgba(0, 0, 0, 0.14) !important;
     border-radius: 7px !important;
-    color: #FFF !important;
+    color: var(--ak-text, #1D1D1F) !important;
     display: inline-flex !important;
     flex: 0 0 auto !important;
     font-size: .74rem !important;
     font-weight: 600 !important;
-    gap: 3px !important;
+    gap: 4px !important;
     padding: 5px 11px !important;
     text-decoration: none !important;
     transition: all .15s ease !important;
@@ -596,9 +627,25 @@ if ($period_total > 0) {
     box-shadow: none !important;
 }
 .am-queue-action:hover {
-    background: var(--ak-green-hover, #007A2E) !important;
-    border-color: var(--ak-green-hover, #007A2E) !important;
+    background: var(--ak-green, #009639) !important;
+    border-color: var(--ak-green, #009639) !important;
+    color: #FFFFFF !important;
     transform: translateY(-1px);
+}
+html[data-theme="dark"] .am-exec-status--warn,
+html[data-theme="dark"] .am-queue-nok-txt { color: #FCA5A5; }
+html[data-theme="dark"] .am-queue-overdue-txt { color: #FCD34D; }
+html[data-theme="dark"] .am-queue-sep { color: rgba(255, 255, 255, 0.22); }
+html[data-theme="dark"] .am-monitor-pane--queue .am-pane-head { border-bottom-color: var(--ak-border); }
+html[data-theme="dark"] .am-queue-action {
+    background: transparent !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    color: var(--ak-text) !important;
+}
+html[data-theme="dark"] .am-queue-action:hover {
+    background: #009639 !important;
+    border-color: #009639 !important;
+    color: #FFFFFF !important;
 }
 .am-empty-state { color: var(--ak-green, #009639); padding: 48px 20px; text-align: center; font-size: .86rem; }
 .am-empty-state .fa { display: block; font-size: 1.4rem; margin-bottom: 8px; opacity: .9; }
@@ -791,7 +838,7 @@ if ($period_total > 0) {
 }
 </style>
 
-<section class="am-dashboard">
+<section class="am-dashboard" id="amDashboardRoot">
     <div class="container-fluid">
         <header class="am-dashboard-header d-flex align-items-center justify-content-between">
             <div>
@@ -799,18 +846,18 @@ if ($period_total > 0) {
                 <p class="am-dashboard-subtitle">
                     <span>Tanggal operasional <?php echo $escape($operational_label); ?><?php if(!empty($data['has_restricted_scope'])){ ?> &middot; Area penugasan Anda<?php } ?></span>
                     <?php if($overdue_total > 0){ ?>
-                        <span class="am-exec-pill am-exec-pill--warn"><i class="fa fa-clock-o"></i> <?php echo $overdue_total; ?> laporan lewat 24 jam</span>
+                        <span class="am-exec-status am-exec-status--warn"><span class="am-exec-status-dot" aria-hidden="true"></span><?php echo $overdue_total; ?> laporan lewat 24 jam</span>
                     <?php } elseif($urgent_total > 0){ ?>
-                        <span class="am-exec-pill am-exec-pill--warn"><i class="fa fa-exclamation-circle"></i> <?php echo $urgent_total; ?> laporan perlu ditinjau</span>
+                        <span class="am-exec-status am-exec-status--warn"><span class="am-exec-status-dot" aria-hidden="true"></span><?php echo $urgent_total; ?> laporan perlu ditinjau</span>
                     <?php } else { ?>
-                        <span class="am-exec-pill"><i class="fa fa-check-circle"></i> Semua laporan sudah ditinjau</span>
+                        <span class="am-exec-status"><span class="am-exec-status-dot" aria-hidden="true"></span>Semua laporan sudah ditinjau</span>
                     <?php } ?>
                 </p>
             </div>
             <div class="am-period-toggle" role="group" aria-label="Pilih rentang waktu analisis">
-                <a class="btn <?php echo $days === 7 ? 'active' : ''; ?>" href="<?php print_link('dashboard?days=7'); ?>" aria-pressed="<?php echo $days === 7 ? 'true' : 'false'; ?>">7 Hari</a>
-                <a class="btn <?php echo $days === 30 ? 'active' : ''; ?>" href="<?php print_link('dashboard?days=30'); ?>" aria-pressed="<?php echo $days === 30 ? 'true' : 'false'; ?>">30 Hari</a>
-                <a class="btn <?php echo $is_all_period ? 'active' : ''; ?>" href="<?php print_link('dashboard?days=all'); ?>" aria-pressed="<?php echo $is_all_period ? 'true' : 'false'; ?>">Semua</a>
+                <a data-dash-period class="btn <?php echo $days === 7 ? 'active' : ''; ?>" href="<?php print_link('dashboard?days=7'); ?>" aria-pressed="<?php echo $days === 7 ? 'true' : 'false'; ?>">7 Hari</a>
+                <a data-dash-period class="btn <?php echo $days === 30 ? 'active' : ''; ?>" href="<?php print_link('dashboard?days=30'); ?>" aria-pressed="<?php echo $days === 30 ? 'true' : 'false'; ?>">30 Hari</a>
+                <a data-dash-period class="btn <?php echo $is_all_period ? 'active' : ''; ?>" href="<?php print_link('dashboard?days=all'); ?>" aria-pressed="<?php echo $is_all_period ? 'true' : 'false'; ?>">Semua</a>
             </div>
         </header>
 
@@ -846,8 +893,13 @@ if ($period_total > 0) {
                             <div class="am-hero-sub">Form terisi hari ini</div>
                         </div>
                         <div class="am-approval-stat">
-                            <div class="am-approval-pct"><?php echo $approved_percent; ?>% Disetujui</div>
-                            <div class="am-approval-cap"><?php echo $approved_total; ?> dari <?php echo $today_total; ?> form hari ini</div>
+                            <?php if($today_total > 0){ ?>
+                                <div class="am-approval-pct"><?php echo $approved_percent; ?>% Disetujui</div>
+                                <div class="am-approval-cap"><?php echo $approved_total; ?> dari <?php echo $today_total; ?> form hari ini</div>
+                            <?php } else { ?>
+                                <div class="am-approval-pct am-approval-pct--muted">&mdash;</div>
+                                <div class="am-approval-cap">Belum ada pengisian hari ini</div>
+                            <?php } ?>
                         </div>
                     </div>
 
@@ -1015,13 +1067,12 @@ if ($period_total > 0) {
                                 <div class="am-queue-main">
                                     <p class="am-queue-machine"><?php echo $escape($item['machine_name'] ?? $item['module_label'] ?? '-'); ?></p>
                                     <div class="am-queue-meta"><?php echo $escape($item_date_label); ?><?php if($shift !== ''){ ?> &middot; Shift <?php echo $escape($shift); ?><?php } ?></div>
-                                    <div class="am-queue-badges">
-                                        <?php if($nok_count > 0){ ?><span class="am-queue-badge am-queue-badge--nok"><?php echo $nok_count; ?> Part NOK</span><?php } ?>
-                                        <?php if(empty($item['approval'])){ ?><span class="am-queue-badge am-queue-badge--pending">Menunggu Approval</span><?php } ?>
-                                        <?php if($is_overdue){ ?><span class="am-queue-badge am-queue-badge--overdue" title="Menunggu persetujuan <?php echo $pending_hours; ?> jam"><i class="fa fa-clock-o"></i> Lewat 24 jam</span><?php } ?>
+                                    <div class="am-queue-signal">
+                                        <?php if($nok_count > 0){ ?><span class="am-queue-nok-txt"><span class="am-queue-nok-dot" aria-hidden="true"></span><?php echo $nok_count; ?> Part NOK</span><?php } ?>
+                                        <?php if($is_overdue){ ?><span class="am-queue-sep">&middot;</span><span class="am-queue-overdue-txt" title="Menunggu persetujuan <?php echo $pending_hours; ?> jam">Lewat 24 jam</span><?php } elseif(empty($item['approval'])){ ?><span class="am-queue-sep">&middot;</span><span>Menunggu approval</span><?php } ?>
                                     </div>
                                 </div>
-                                <?php if(!empty($item['action_path'])){ ?><a class="btn btn-sm btn-primary am-queue-action" href="<?php print_link($item['action_path']); ?>">Tinjau <i class="fa fa-angle-right"></i></a><?php } ?>
+                                <?php if(!empty($item['action_path'])){ ?><a class="btn btn-sm am-queue-action" href="<?php print_link($item['action_path']); ?>">Tinjau <i class="fa fa-angle-right"></i></a><?php } ?>
                             </li>
                         <?php } ?>
                     </ul>
@@ -1132,25 +1183,75 @@ if ($period_total > 0) {
             <?php } ?>
         </div>
     </div>
+    <script type="application/json" id="amDashboardChartData"><?php echo json_encode(array(
+        'colors' => $area_colors,
+        'titleVolume' => $chart_title_volume,
+        'titleNok' => $chart_title_nok,
+        'subPrefix' => $chart_sub_prefix,
+        'labels' => array_values($trend['labels'] ?? array()),
+        'nokAreaData' => $trend['areas'] ?? array(),
+        'volumeAreaData' => $volume_trend['areas'] ?? array(),
+        'defaultMode' => $default_chart_mode,
+        'periodNokParts' => intval($period_nok_parts),
+        'maxRotation' => $days === 30 ? 45 : 0,
+    ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?></script>
 </section>
 
 <?php Html::page_js('chartjs-2.9.4.min.js'); ?>
 <script nonce="<?php echo SecurityHeaders::nonce(); ?>">
 (function(){
     var areaOrder = ['Compounding', 'Filling', 'Kemas', 'Wrapping & Pack Cartoning'];
-    var colors = <?php echo json_encode($area_colors, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-    var titleVolume = <?php echo json_encode($chart_title_volume, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-    var titleNok = <?php echo json_encode($chart_title_nok, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-    var subPrefix = <?php echo json_encode($chart_sub_prefix, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+    var trendChart = null;
+    var activeFetch = null;
 
-    /* Daily Trend Bar Chart with Volume / NOK Switcher */
-    var canvas = document.getElementById('amNokTrendChart');
-    if (canvas && typeof Chart !== 'undefined') {
-        var labels = <?php echo json_encode(array_values($trend['labels'] ?? array()), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-        var nokAreaData = <?php echo json_encode($trend['areas'] ?? array(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-        var volumeAreaData = <?php echo json_encode($volume_trend['areas'] ?? array(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-        var currentMode = <?php echo json_encode($default_chart_mode); ?>;
-        var periodNokParts = <?php echo intval($period_nok_parts); ?>;
+    function getChartPalette(){
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        return {
+            text: isDark ? '#9AA69E' : '#6E6E73',
+            grid: isDark ? 'rgba(255,255,255,0.075)' : 'rgba(0,0,0,0.045)'
+        };
+    }
+
+    function mountDashboard(){
+        var root = document.getElementById('amDashboardRoot');
+        if (!root) { return; }
+
+        /* Smooth AJAX period switching (7 Hari / 30 Hari / Semua) */
+        root.querySelectorAll('a[data-dash-period]').forEach(function(link){
+            link.addEventListener('click', function(e){
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) { return; }
+                if (typeof window.fetch !== 'function' || typeof window.DOMParser !== 'function') { return; }
+                e.preventDefault();
+                if (link.classList.contains('active')) { return; }
+                root.querySelectorAll('a[data-dash-period]').forEach(function(a){
+                    a.classList.toggle('active', a === link);
+                    a.setAttribute('aria-pressed', a === link ? 'true' : 'false');
+                });
+                loadDashboardSoft(link.href, true);
+            });
+        });
+
+        /* Daily/Monthly Trend Bar Chart with Volume / NOK Switcher */
+        var dataEl = document.getElementById('amDashboardChartData');
+        var canvas = document.getElementById('amNokTrendChart');
+        if (trendChart) {
+            try { trendChart.destroy(); } catch (e) {}
+            trendChart = null;
+        }
+        if (!dataEl || !canvas || typeof Chart === 'undefined') { return; }
+        var cfgData = {};
+        try { cfgData = JSON.parse(dataEl.textContent || '{}'); } catch (e) { return; }
+
+        var colors = cfgData.colors || {};
+        var titleVolume = cfgData.titleVolume || '';
+        var titleNok = cfgData.titleNok || '';
+        var subPrefix = cfgData.subPrefix || '';
+        var labels = cfgData.labels || [];
+        var nokAreaData = cfgData.nokAreaData || {};
+        var volumeAreaData = cfgData.volumeAreaData || {};
+        var currentMode = cfgData.defaultMode || 'volume';
+        var periodNokParts = Number(cfgData.periodNokParts || 0);
+        var maxRotation = Number(cfgData.maxRotation || 0);
 
         function buildChartConfig(mode){
             var src = mode === 'nok' ? nokAreaData : volumeAreaData;
@@ -1181,21 +1282,14 @@ if ($period_total > 0) {
         }
 
         var initial = buildChartConfig(currentMode);
-        function getChartPalette(){
-            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            return {
-                text: isDark ? '#9AA69E' : '#6E6E73',
-                grid: isDark ? 'rgba(255,255,255,0.075)' : 'rgba(0,0,0,0.045)'
-            };
-        }
         var pal = getChartPalette();
-        var trendChart = new Chart(canvas.getContext('2d'), {
+        trendChart = new Chart(canvas.getContext('2d'), {
             type: 'bar',
             data: { labels: labels, datasets: initial.datasets },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                animation: { duration: 340 },
+                animation: { duration: 280 },
                 legend: { position: 'bottom', labels: { boxWidth: 10, fontColor: pal.text, fontSize: 11, padding: 14 } },
                 tooltips: {
                     mode: 'index', intersect: false,
@@ -1216,7 +1310,7 @@ if ($period_total > 0) {
                         ticks: {
                             fontColor: pal.text,
                             fontSize: 10,
-                            maxRotation: <?php echo $days === 30 ? 45 : 0; ?>,
+                            maxRotation: maxRotation,
                             minRotation: 0
                         }
                     }],
@@ -1236,14 +1330,6 @@ if ($period_total > 0) {
                 }
             }
         });
-        window.addEventListener('ak-theme-change', function(){
-            var nextPal = getChartPalette();
-            trendChart.options.legend.labels.fontColor = nextPal.text;
-            trendChart.options.scales.xAxes[0].ticks.fontColor = nextPal.text;
-            trendChart.options.scales.yAxes[0].ticks.fontColor = nextPal.text;
-            trendChart.options.scales.yAxes[0].gridLines.color = nextPal.grid;
-            trendChart.update(0);
-        });
 
         function syncCallout(){
             var el = document.getElementById('amNokZeroCallout');
@@ -1252,7 +1338,7 @@ if ($period_total > 0) {
         }
         syncCallout();
 
-        var switchBtns = document.querySelectorAll('.am-chart-switch-btn');
+        var switchBtns = root.querySelectorAll('.am-chart-switch-btn');
         for (var i = 0; i < switchBtns.length; i++) {
             switchBtns[i].addEventListener('click', function(){
                 var nextMode = this.getAttribute('data-chart-mode');
@@ -1277,6 +1363,59 @@ if ($period_total > 0) {
             });
         }
     }
+
+    function loadDashboardSoft(url, pushHistory){
+        var root = document.getElementById('amDashboardRoot');
+        if (!root) { window.location.href = url; return; }
+        if (activeFetch && typeof activeFetch.abort === 'function') { activeFetch.abort(); }
+        activeFetch = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        root.classList.add('is-loading');
+
+        fetch(url, {
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            signal: activeFetch ? activeFetch.signal : undefined
+        })
+            .then(function(resp){
+                if (!resp.ok || (resp.redirected && resp.url.indexOf('dashboard') === -1)) {
+                    throw new Error('Fallback');
+                }
+                return resp.text();
+            })
+            .then(function(html){
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                var nextRoot = doc.getElementById('amDashboardRoot');
+                if (!nextRoot) { window.location.href = url; return; }
+                root.innerHTML = nextRoot.innerHTML;
+                root.classList.remove('is-loading');
+                if (pushHistory && window.history && window.history.pushState) {
+                    window.history.pushState({ dashUrl: url }, '', url);
+                }
+                mountDashboard();
+            })
+            .catch(function(err){
+                if (err && err.name === 'AbortError') { return; }
+                window.location.href = url;
+            });
+    }
+
+    mountDashboard();
+
+    window.addEventListener('ak-theme-change', function(){
+        if (!trendChart) { return; }
+        var nextPal = getChartPalette();
+        trendChart.options.legend.labels.fontColor = nextPal.text;
+        trendChart.options.scales.xAxes[0].ticks.fontColor = nextPal.text;
+        trendChart.options.scales.yAxes[0].ticks.fontColor = nextPal.text;
+        trendChart.options.scales.yAxes[0].gridLines.color = nextPal.grid;
+        trendChart.update(0);
+    });
+
+    window.addEventListener('popstate', function(){
+        if (window.location.pathname.indexOf('dashboard') !== -1) {
+            loadDashboardSoft(window.location.href, false);
+        }
+    });
 
     /* Info Popover Handlers */
     if (window.jQuery) {

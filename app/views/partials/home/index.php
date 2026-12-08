@@ -6,7 +6,7 @@ $current_page = $this->set_current_page_link();
 $home_areas = array(
     array(
         'label' => 'Compounding',
-        'color' => '#009639',
+        'color' => '#007A33',
         'machines' => array(
             array('path' => 'cosmec', 'label' => 'Cosmec', 'count' => intval($comp_model->getcount_cosmec())),
             array('path' => 'fbd_glatt', 'label' => 'FBD Glatt', 'count' => intval($comp_model->getcount_fbd_glatt())),
@@ -20,7 +20,7 @@ $home_areas = array(
     ),
     array(
         'label' => 'Filling',
-        'color' => '#86BD40',
+        'color' => '#5EA832',
         'machines' => array(
             array('path' => 'illapak_1_2', 'label' => 'Ilapak 1 - 2', 'count' => intval($comp_model->getcount_illapak_1_2())),
             array('path' => 'illapak_3_12', 'label' => 'Ilapak 3 - 12', 'count' => intval($comp_model->getcount_illapak_3_12())),
@@ -31,7 +31,7 @@ $home_areas = array(
     ),
     array(
         'label' => 'Kemas',
-        'color' => '#FF9500',
+        'color' => '#475569',
         'machines' => array(
             array('path' => 'jihcheng', 'label' => 'Jihcheng', 'count' => intval($comp_model->getcount_jihcheng())),
             array('path' => 'jinsung_1_4', 'label' => 'Jinsung 1 - 4', 'count' => intval($comp_model->getcount_jinsung_1_4())),
@@ -40,7 +40,7 @@ $home_areas = array(
     ),
     array(
         'label' => 'Wrapping & Pack',
-        'color' => '#0284C7',
+        'color' => '#94A3B8',
         'machines' => array(
             array('path' => 'best_pack', 'label' => 'Best Pack', 'count' => intval($comp_model->getcount_best_pack())),
             array('path' => 'check_weigher', 'label' => 'Check Weigher', 'count' => intval($comp_model->getcount_check_weigher())),
@@ -52,16 +52,45 @@ $home_areas = array(
 );
 
 $total_today = 0;
-$active_machines = 0;
-$total_machines = 0;
 foreach ($home_areas as $ha) {
     foreach ($ha['machines'] as $hm) {
         $total_today += $hm['count'];
-        $total_machines++;
-        if ($hm['count'] > 0) {
-            $active_machines++;
+    }
+}
+
+/* Hitung jumlah unit fisik aktif & unit terisi hari ini (selaras dengan Dashboard AM). */
+$active_physical_units = 0;
+$filled_physical_units = 0;
+try {
+    $home_db = $comp_model->GetModel();
+    $u_row = $home_db->rawQueryOne(
+        "SELECT COUNT(DISTINCT u.mesin_id) FILTER (WHERE h.id IS NULL) AS active_units
+         FROM machine_module_units u
+         JOIN mesin m ON m.id = u.mesin_id
+         LEFT JOIN riwayat_status_mesin h ON h.mesin_id = m.id AND h.ended_at IS NULL"
+    );
+    $active_physical_units = intval($u_row['active_units'] ?? 0);
+    if ($total_today > 0) {
+        $tz_now = new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'));
+        if ($tz_now->format('H:i') < '06:45') { $tz_now = $tz_now->modify('-1 day'); }
+        $op_today = $tz_now->format('Y-m-d');
+        $u_branches = array();
+        $u_params = array();
+        foreach ($home_areas as $ha) {
+            foreach ($ha['machines'] as $hm) {
+                if ($hm['count'] > 0 && preg_match('/^[a-z0-9_]+$/', $hm['path'])) {
+                    $u_branches[] = "SELECT mesin FROM tb_mesin_{$hm['path']} WHERE COALESCE(operational_date, DATE(created_at)) = ?";
+                    $u_params[] = $op_today;
+                }
+            }
+        }
+        if (!empty($u_branches)) {
+            $f_row = $home_db->rawQueryOne("SELECT COUNT(DISTINCT mesin) AS filled FROM (" . implode(" UNION ALL ", $u_branches) . ") t", $u_params);
+            $filled_physical_units = intval($f_row['filled'] ?? 0);
         }
     }
+} catch (Throwable $e) {
+    $active_physical_units = 0;
 }
 ?>
 
@@ -213,8 +242,10 @@ foreach ($home_areas as $ha) {
             </div>
             <div class="am-home-stats">
                 <span class="am-home-kpi"><strong><?php echo $total_today; ?></strong> form hari ini</span>
-                <span class="am-home-sep" aria-hidden="true"></span>
-                <span class="am-home-kpi"><strong><?php echo $active_machines; ?>/<?php echo $total_machines; ?></strong> jenis mesin aktif</span>
+                <?php if ($active_physical_units > 0) { ?>
+                    <span class="am-home-sep" aria-hidden="true"></span>
+                    <span class="am-home-kpi"><strong><?php echo $filled_physical_units; ?>/<?php echo $active_physical_units; ?></strong> unit mesin aktif</span>
+                <?php } ?>
                 <a class="btn btn-sm btn-outline-primary ml-1" href="<?php print_link('dashboard'); ?>">Buka Dashboard <i class="fa fa-angle-right ml-1"></i></a>
             </div>
         </div>

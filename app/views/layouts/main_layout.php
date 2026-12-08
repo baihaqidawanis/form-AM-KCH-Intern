@@ -23,7 +23,8 @@
 		<title><?php echo $page_title; ?></title>
 		<meta http-equiv="content-type" content="text/html;charset=utf-8" />
 		<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-		<link rel="shortcut icon" href="<?php print_link(SITE_FAVICON . '?v=' . time()); ?>" />
+		<?php $favicon_ver = @filemtime(ROOT . SITE_FAVICON) ?: '1'; ?>
+		<link rel="shortcut icon" href="<?php print_link(SITE_FAVICON . '?v=' . $favicon_ver); ?>" />
 		<?php 
 			Html ::  page_meta('theme-color',META_THEME_COLOR);
 			Html ::  page_meta('author',META_AUTHOR); 
