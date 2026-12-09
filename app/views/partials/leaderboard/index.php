@@ -59,29 +59,27 @@ $topScore = !empty($rows) ? max(1, (int)$rows[0]['points']) : 1;
 
 /* Segmented period switcher matching Dashboard */
 .lb-seg {
-	background: rgba(255, 255, 255, 0.84);
-	backdrop-filter: blur(12px);
-	-webkit-backdrop-filter: blur(12px);
-	border: 1px solid rgba(0, 0, 0, 0.08);
+	background: #FFFFFF;
+	border: 1px solid rgba(15, 23, 42, 0.10);
 	border-radius: 10px;
 	display: inline-flex;
 	padding: 3px;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 .lb-seg a {
 	border-radius: 7px;
-	color: var(--ak-muted, #6E6E73);
+	color: var(--ak-muted, #64748B);
 	font-size: .8rem;
 	font-weight: 600;
 	padding: 5px 15px;
 	text-decoration: none;
 	transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
 }
-.lb-seg a:hover { color: var(--ak-text, #1D1D1F); }
+.lb-seg a:hover { color: var(--ak-text, #111827); }
 .lb-seg a.active {
-	background: #FFFFFF;
-	color: var(--ak-green, #009639);
-	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.09);
+	background: var(--ak-green, #007A33);
+	color: #FFFFFF;
+	box-shadow: 0 1px 3px rgba(0, 122, 51, 0.22);
 }
 
 /* Main 2-column executive workspace */
@@ -98,12 +96,10 @@ $topScore = !empty($rows) ? max(1, (int)$rows[0]['points']) : 1;
 }
 
 .lb-surface {
-	background: rgba(255, 255, 255, 0.92);
-	backdrop-filter: blur(16px);
-	-webkit-backdrop-filter: blur(16px);
-	border: 1px solid rgba(0, 0, 0, 0.075);
-	border-radius: 14px;
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025), 0 8px 24px rgba(15, 23, 42, 0.035), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+	background: #FFFFFF;
+	border: 1px solid rgba(15, 23, 42, 0.085);
+	border-radius: 12px;
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.055), 0 1px 2px rgba(15, 23, 42, 0.03);
 	overflow: hidden;
 	position: relative;
 }

@@ -50,8 +50,8 @@ $redirect_to = $this->redirect_to;
                                                 </div>
                                                 <div class="col-sm-8">
                                                     <div class="">
-                                                        <input id="ctrl-username"  value="<?php  echo $this->set_field_value('username',""); ?>" type="text" placeholder="NIK (huruf/angka, maks 11 karakter)" pattern="[A-Za-z0-9]{1,11}" maxlength="11" required="" name="username"  data-url="api/json/users_username_value_exist/" data-loading-msg="Checking availability ..." data-available-msg="Available" data-unavailable-msg="Not available" class="form-control  ctrl-check-duplicate" />
-                                                            <small class="form-text text-muted">NIK (Nomor Induk Karyawan): huruf dan/atau angka, maksimal 11 karakter.</small>
+                                                        <input id="ctrl-username"  value="<?php  echo $this->set_field_value('username',""); ?>" type="text" placeholder="NIK (huruf/angka, maks 30 karakter)" pattern="[A-Za-z0-9]{1,30}" maxlength="30" required="" name="username"  data-url="api/json/users_username_value_exist/" data-loading-msg="Checking availability ..." data-available-msg="Available" data-unavailable-msg="Not available" class="form-control  ctrl-check-duplicate" />
+                                                            <small class="form-text text-muted">NIK (Nomor Induk Karyawan): huruf dan/atau angka, maksimal 30 karakter.</small>
                                                             <div class="check-status"></div> 
                                                         </div>
                                                     </div>

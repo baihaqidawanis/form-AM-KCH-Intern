@@ -28,8 +28,8 @@ $redirect_to = $this->redirect_to;
 
                             <div class="form-group mb-3">
                                 <label class="small font-weight-bold mb-1" for="ctrl-username">NIK Karyawan <span class="text-danger">*</span></label>
-                                <input id="ctrl-username" value="<?php echo $this->set_field_value('username', ""); ?>" type="text" placeholder="Contoh: K00001043 (maks 11 karakter)" pattern="[A-Za-z0-9]{1,11}" maxlength="11" required="" name="username" data-url="api/json/users_username_value_exist/" data-loading-msg="Memeriksa ketersediaan ..." data-available-msg="NIK tersedia" data-unavailable-msg="NIK sudah terdaftar" class="form-control ctrl-check-duplicate" />
-                                <small class="form-text text-muted">NIK (Nomor Induk Karyawan): huruf dan/atau angka, maksimal 11 karakter.</small>
+                                <input id="ctrl-username" value="<?php echo $this->set_field_value('username', ""); ?>" type="text" placeholder="Contoh: K00001043 (maks 30 karakter)" pattern="[A-Za-z0-9]{1,30}" maxlength="30" required="" name="username" data-url="api/json/users_username_value_exist/" data-loading-msg="Memeriksa ketersediaan ..." data-available-msg="NIK tersedia" data-unavailable-msg="NIK sudah terdaftar" class="form-control ctrl-check-duplicate" />
+                                <small class="form-text text-muted">NIK (Nomor Induk Karyawan): huruf dan/atau angka, maksimal 30 karakter.</small>
                                 <div class="check-status small mt-1"></div>
                             </div>
 

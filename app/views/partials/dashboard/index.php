@@ -164,20 +164,18 @@ if ($period_total > 0) {
 
 /* Segmented period switcher */
 .am-period-toggle {
-    background: rgba(255, 255, 255, 0.84);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: #FFFFFF;
+    border: 1px solid rgba(15, 23, 42, 0.10);
     border-radius: 10px;
     display: inline-flex;
     padding: 3px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 .am-period-toggle .btn {
     border: 0 !important;
     border-radius: 7px !important;
     box-shadow: none !important;
-    color: var(--ak-muted, #6E6E73) !important;
+    color: var(--ak-muted, #64748B) !important;
     font-size: .8rem;
     font-weight: 600;
     padding: 5px 15px !important;
@@ -185,19 +183,17 @@ if ($period_total > 0) {
     background: transparent !important;
 }
 .am-period-toggle .btn.active {
-    background: #FFFFFF !important;
-    color: var(--ak-green, #009639) !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.09) !important;
+    background: var(--ak-green, #007A33) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 1px 3px rgba(0, 122, 51, 0.22) !important;
 }
 
-/* Unified Clean Surface */
+/* Unified Clean ERP Surface (Crisp Elevated White on Cool Slate Canvas) */
 .am-surface {
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(0, 0, 0, 0.075);
-    border-radius: 14px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025), 0 8px 24px rgba(15, 23, 42, 0.035), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+    background: #FFFFFF;
+    border: 1px solid rgba(15, 23, 42, 0.085);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.055), 0 1px 2px rgba(15, 23, 42, 0.03);
     margin-bottom: 16px;
 }
 
@@ -284,35 +280,30 @@ if ($period_total > 0) {
     margin-top: 3px;
 }
 
-/* Segmented Quality Bar */
+/* Segmented Vertical-Tick Gauge (Vantus ERP signature micro-bar) */
 .am-seg-block { margin-bottom: 16px; }
 .am-seg-meta {
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-size: .78rem;
-    color: var(--ak-muted, #6E6E73);
-    margin-bottom: 6px;
+    color: var(--ak-muted, #64748B);
+    margin-bottom: 8px;
 }
-.am-seg-meta strong { color: var(--ak-text, #1D1D1F); font-variant-numeric: tabular-nums; }
-.am-seg-track {
-    height: 5px;
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.065);
-    display: flex;
-    overflow: hidden;
-    gap: 2px;
+.am-seg-meta strong { color: var(--ak-text, #111827); font-variant-numeric: tabular-nums; }
+.am-tick-gauge {
+    display: grid;
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+    gap: 3px;
+    height: 14px;
 }
-.am-seg-ok {
-    background: var(--ak-green, #008736);
-    height: 100%;
-    border-radius: 999px;
+.am-tick {
+    border-radius: 3px;
+    background: #E2E8F0;
+    transition: background-color .2s ease;
 }
-.am-seg-nok {
-    background: #DC2626;
-    height: 100%;
-    border-radius: 999px;
-}
+.am-tick--ok { background: var(--ak-green, #007A33); }
+.am-tick--nok { background: #DC2626; }
 
 /* Borderless Editorial Footer Metrics (replaces nested mini-boxes) */
 .am-micro-strip {
@@ -650,172 +641,252 @@ html[data-theme="dark"] .am-queue-action:hover {
 .am-empty-state { color: var(--ak-green, #009639); padding: 48px 20px; text-align: center; font-size: .86rem; }
 .am-empty-state .fa { display: block; font-size: 1.4rem; margin-bottom: 8px; opacity: .9; }
 
-/* ZONE 3: Unified Tabbed Workspace (Status Unit & Line Hari Ini — preserved) */
+/* ZONE 3: Unified Architectural Matrix (Status Unit & Line Hari Ini) */
 .am-workspace-head {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px;
-    padding: 16px 22px 13px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    gap: 12px 24px;
+    padding: 18px 22px 0;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+.am-workspace-title-wrap {
+    padding-bottom: 14px;
 }
 .am-workspace-tabs {
     border-bottom: 0 !important;
-    gap: 6px;
+    gap: 20px;
     margin: 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
 }
 .am-workspace-tabs .nav-link {
-    font-size: .79rem;
-    font-weight: 600;
-    padding: 6px 12px !important;
-    border-radius: 999px !important;
-    color: var(--ak-muted, #6E6E73) !important;
-    background: rgba(0, 0, 0, 0.035) !important;
-    border: 1px solid transparent !important;
+    font-size: .82rem;
+    font-weight: 500;
+    padding: 6px 2px 13px !important;
+    margin-bottom: -1px;
+    border-radius: 0 !important;
+    color: var(--ak-muted, #64748B) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    box-shadow: none !important;
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: 6px;
-    transition: all .15s ease;
+    transition: color .15s ease, border-color .15s ease;
 }
 .am-workspace-tabs .nav-link:hover {
-    color: var(--ak-green, #009639) !important;
-    background: var(--ak-mint, #F0F8EC) !important;
+    color: var(--ak-text, #1D1D1F) !important;
+    background: transparent !important;
+    border-bottom-color: rgba(15, 23, 42, 0.16) !important;
 }
 .am-workspace-tabs .nav-link.active {
-    background: var(--ak-green, #009639) !important;
-    color: #FFFFFF !important;
-    border-color: var(--ak-green, #009639) !important;
-    box-shadow: 0 2px 8px rgba(0, 150, 57, 0.2);
+    background: transparent !important;
+    color: var(--ak-text, #1D1D1F) !important;
+    font-weight: 650;
+    border-bottom-color: var(--ak-green, #007A33) !important;
+    box-shadow: none !important;
 }
 .am-tab-count {
-    font-size: .69rem;
-    font-weight: 700;
+    font-size: .74rem;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
-    padding: 1px 6px;
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.07);
-    color: inherit;
+    color: #94A3B8;
+    background: transparent;
+    padding: 0;
 }
 .am-workspace-tabs .nav-link.active .am-tab-count {
-    background: rgba(255, 255, 255, 0.22);
-    color: #FFFFFF;
+    color: var(--ak-muted, #475569);
+}
+.am-tab-count--active,
+.am-workspace-tabs .nav-link.active .am-tab-count--active {
+    color: var(--ak-green, #007A33) !important;
+    font-weight: 700;
 }
 
-/* Line Packaging Compact Progress Matrix */
-.am-packaging-bar {
+/* Sub-header bar shared by all tabs */
+.am-matrix-meta {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 8px;
-    padding: 12px 22px 0;
-    font-size: .78rem;
-    color: var(--ak-muted, #6E6E73);
+    gap: 8px 16px;
+    padding: 10px 22px;
+    font-size: .77rem;
+    color: var(--ak-muted, #64748B);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    background: rgba(248, 250, 249, 0.55);
 }
 .am-legend { display: inline-flex; align-items: center; gap: 14px; }
-.am-legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; }
-.am-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.am-dot--done { background: var(--ak-green, #009639); }
-.am-dot--todo { background: #D2D2D7; }
+.am-legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+.am-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
+.am-dot--done { background: var(--ak-green, #007A33); }
+.am-dot--todo { background: #CBD5E1; }
+.am-dot--off { background: transparent; border: 1.5px solid #CBD5E1; }
 
-.am-line-grid {
+/* Unified 6-track Architectural Hairline Matrix (zero nested cards, zero pill soup) */
+.am-matrix-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1px;
+    background: rgba(15, 23, 42, 0.07);
+    border-radius: 0 0 13px 13px;
+    overflow: hidden;
+}
+.am-matrix-cell {
+    background: #FFFFFF;
+    padding: 15px 20px 16px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    transition: background-color .15s ease;
+}
+.am-matrix-cell:hover {
+    background: #FAFCFB;
+}
+.am-matrix-cell--complete {
+    background: rgba(0, 122, 51, 0.025);
+}
+.am-matrix-cell--complete:hover {
+    background: rgba(0, 122, 51, 0.045);
+}
+.am-span-2 { grid-column: span 2; }
+.am-span-3 { grid-column: span 3; }
+.am-span-4 { grid-column: span 4; }
+.am-span-6 { grid-column: span 6; }
+
+.am-cell-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 10px;
-    padding: 14px 22px 22px;
 }
-.am-line-row {
-    background: rgba(250, 251, 250, 0.85);
-    border: 1px solid rgba(0, 0, 0, 0.065);
-    border-radius: 10px;
-    padding: 11px 13px;
-    transition: border-color .15s ease, background-color .15s ease;
-}
-.am-line-row:hover { border-color: var(--ak-mint-border, #D1EBB8); background: #FFFFFF; }
-.am-line-row--complete { background: rgba(240, 248, 236, 0.65); border-color: var(--ak-mint-border, #D1EBB8); }
-.am-line-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-.am-line-name { font-size: .85rem; font-weight: 650; color: var(--ak-text, #1D1D1F); }
-.am-line-ratio {
-    font-size: .72rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.055);
-    color: var(--ak-muted, #6E6E73);
-}
-.am-line-ratio--partial { background: var(--ak-mint, #F0F8EC); color: var(--ak-green, #009639); border: 1px solid var(--ak-mint-border, #D1EBB8); }
-.am-line-ratio--complete { background: var(--ak-green, #009639); color: #FFFFFF; }
-.am-line-track { height: 3px; border-radius: 999px; background: rgba(0, 0, 0, 0.065); overflow: hidden; margin-bottom: 9px; }
-.am-line-fill { height: 100%; border-radius: 999px; background: var(--ak-green, #009639); }
-.am-unit-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-.am-unit-chip {
+.am-cell-title {
+    font-size: .86rem;
+    font-weight: 650;
+    letter-spacing: -.01em;
+    color: var(--ak-text, #1D1D1F);
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    font-size: .73rem;
-    line-height: 1.25;
-    padding: 3px 8px;
-    border-radius: 6px;
-    max-width: 100%;
+    gap: 6px;
+    min-width: 0;
+    text-decoration: none !important;
+    transition: color .14s ease;
 }
-.am-unit-chip--done { background: var(--ak-mint, #F0F8EC); border: 1px solid var(--ak-mint-border, #D1EBB8); color: #006E2A; font-weight: 600; }
-.am-unit-chip--todo { background: #FFFFFF; border: 1px solid rgba(0, 0, 0, 0.08); color: #6E6E73; font-weight: 500; }
-.am-unit-chip .fa { font-size: .68rem; flex: 0 0 auto; }
-
-/* Unit Mesin Grid */
-.am-machine-grid {
-    display: grid;
-    gap: 9px;
-    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-    padding: 16px 22px 22px;
+.am-cell-title--link:hover {
+    color: var(--ak-green, #007A33);
 }
-.am-machine-link {
-    align-items: center;
-    background: rgba(250, 251, 250, 0.88);
-    border: 1px solid rgba(0, 0, 0, 0.065);
-    border-radius: 10px;
-    color: var(--ak-text, #1D1D1F);
-    display: flex;
-    justify-content: space-between;
-    min-height: 46px;
-    padding: 9px 12px;
-    transition: border-color .15s ease, background-color .15s ease, transform .15s ease;
+.am-cell-title-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
-.am-machine-link:hover {
-    background: var(--ak-mint, #F0F8EC);
-    border-color: var(--ak-mint-border, #D1EBB8);
-    color: var(--ak-green, #009639);
-    text-decoration: none;
-    transform: translateY(-1px);
-}
-.am-machine-name { font-size: .84rem; font-weight: 600; padding-right: 8px; }
-.am-machine-count {
-    background: #FFFFFF;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    border-radius: 999px;
-    color: var(--ak-muted, #6E6E73);
+.am-cell-chevron {
+    font-size: .82rem;
+    color: #CBD5E1;
+    transition: transform .14s ease, color .14s ease;
     flex: 0 0 auto;
+}
+.am-cell-title--link:hover .am-cell-chevron {
+    color: var(--ak-green, #007A33);
+    transform: translateX(2px);
+}
+.am-cell-ratio {
+    font-size: .76rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #94A3B8;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.am-cell-ratio--partial {
+    color: var(--ak-green, #007A33);
+    font-weight: 700;
+}
+.am-cell-ratio--complete {
+    color: #006E2A;
+    background: rgba(0, 122, 51, 0.1);
+    padding: 1px 7px;
+    border-radius: 999px;
     font-size: .72rem;
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    min-width: 26px;
-    padding: 2px 7px;
-    text-align: center;
 }
-.am-machine-count--active {
-    background: var(--ak-mint, #F0F8EC);
-    border-color: var(--ak-mint-border, #D1EBB8);
-    color: var(--ak-green, #009639);
+
+.am-cell-bar {
+    height: 2px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.065);
+    overflow: hidden;
+    margin: 9px 0 11px;
+}
+.am-cell-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--ak-green, #007A33);
+    transition: width .25s ease;
+}
+
+/* Clean Typographic Unit Rows (zero boxed pills) */
+.am-unit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.am-unit-list--grid-sm {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 6px 14px;
+}
+.am-unit-list--grid-md {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 6px 16px;
+}
+.am-unit-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: .775rem;
+    line-height: 1.35;
+    min-width: 0;
+}
+.am-unit-item--done {
+    color: #006E2A;
+    font-weight: 600;
+}
+.am-unit-item--todo {
+    color: #475569;
+    font-weight: 450;
+}
+.am-unit-item--off {
+    color: #94A3B8;
+    font-weight: 450;
+}
+.am-unit-item--off .am-unit-label {
+    text-decoration: line-through;
+}
+.am-unit-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.am-unit-off-tag {
+    font-size: .68rem;
+    color: #94A3B8;
+    flex: 0 0 auto;
 }
 
 @media (max-width: 1199.98px) {
     .am-exec-grid { grid-template-columns: 1fr 1fr; }
     .am-exec-panel:nth-child(3) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid rgba(0, 0, 0, 0.065); }
+    .am-matrix-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .am-span-2, .am-span-3 { grid-column: span 1; }
+    .am-span-4, .am-span-6 { grid-column: span 2; }
 }
 @media (max-width: 991.98px) {
     .am-monitor-split { grid-template-columns: 1fr; }
@@ -833,8 +904,23 @@ html[data-theme="dark"] .am-queue-action:hover {
     .am-donut-layout { flex-direction: column; align-items: flex-start; }
     .am-area-list { width: 100%; }
     .am-chart-wrap { height: 235px; padding-left: 10px; padding-right: 10px; }
-    .am-line-grid { grid-template-columns: 1fr; padding: 12px 14px 16px; }
-    .am-machine-grid { grid-template-columns: 1fr; padding: 12px 14px 16px; }
+    .am-workspace-head { padding: 14px 16px 0; gap: 6px; }
+    .am-workspace-title-wrap { padding-bottom: 6px; }
+    .am-workspace-tabs {
+        gap: 16px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        width: 100%;
+        scrollbar-width: none;
+    }
+    .am-workspace-tabs::-webkit-scrollbar { display: none; }
+    .am-workspace-tabs .nav-link { white-space: nowrap; }
+    .am-tick-gauge { gap: 2px; height: 12px; }
+    .am-matrix-meta { padding: 10px 16px; }
+    .am-matrix-grid { grid-template-columns: 1fr; }
+    .am-span-2, .am-span-3, .am-span-4, .am-span-6 { grid-column: span 1; }
+    .am-matrix-cell { padding: 14px 16px; }
 }
 </style>
 
@@ -908,11 +994,20 @@ html[data-theme="dark"] .am-queue-action:hover {
                             <span>Inspeksi tanpa kendala (<?php echo $period_short_label; ?>)</span>
                             <strong><?php echo $period_total > 0 ? ($first_pass_ok_rate . '% (' . $period_ok_sessions . ' dari ' . $period_total . ')') : 'Belum ada data'; ?></strong>
                         </div>
-                        <div class="am-seg-track" aria-hidden="true">
-                            <?php if($period_total > 0){ ?>
-                                <?php if($ok_bar_pct > 0){ ?><div class="am-seg-ok" style="width: <?php echo $ok_bar_pct; ?>%;"></div><?php } ?>
-                                <?php if($nok_bar_pct > 0){ ?><div class="am-seg-nok" style="width: <?php echo $nok_bar_pct; ?>%;"></div><?php } ?>
-                            <?php } ?>
+                        <?php
+                        $ok_ticks = 0;
+                        $nok_ticks = 0;
+                        if ($period_total > 0) {
+                            $ok_ticks = intval(round(($period_ok_sessions / $period_total) * 24));
+                            $nok_ticks = 24 - $ok_ticks;
+                            if ($period_nok_sessions > 0 && $nok_ticks === 0) { $ok_ticks = 23; $nok_ticks = 1; }
+                            if ($period_ok_sessions > 0 && $ok_ticks === 0) { $ok_ticks = 1; $nok_ticks = 23; }
+                        }
+                        ?>
+                        <div class="am-tick-gauge" aria-hidden="true">
+                            <?php for ($t = 0; $t < 24; $t++) {
+                                $t_cls = ($t < $ok_ticks) ? 'am-tick--ok' : (($t < $ok_ticks + $nok_ticks) ? 'am-tick--nok' : '');
+                            ?><span class="am-tick <?php echo $t_cls; ?>"></span><?php } ?>
                         </div>
                     </div>
                 </div>
@@ -1011,8 +1106,12 @@ html[data-theme="dark"] .am-queue-action:hover {
                         <span class="am-coverage-lbl">Unit mesin terisi hari ini</span>
                         <span class="am-coverage-val"><?php echo $filled_units_today; ?> dari <?php echo $active_units_total; ?> unit aktif (<?php echo $unit_coverage_pct; ?>%)</span>
                     </div>
-                    <div class="am-shift-track" aria-hidden="true">
-                        <div class="am-shift-fill" style="width: <?php echo $unit_coverage_pct; ?>%;"></div>
+                    <?php
+                    $unit_ticks = $active_units_total > 0 ? intval(round(($filled_units_today / $active_units_total) * 24)) : 0;
+                    if ($filled_units_today > 0 && $unit_ticks === 0) { $unit_ticks = 1; }
+                    ?>
+                    <div class="am-tick-gauge mt-1" aria-hidden="true">
+                        <?php for ($t = 0; $t < 24; $t++) { ?><span class="am-tick <?php echo $t < $unit_ticks ? 'am-tick--ok' : ''; ?>"></span><?php } ?>
                     </div>
                     <?php if($deactivated_units_total > 0){ ?>
                         <div class="small text-muted mt-1" style="font-size: .71rem;"><?php echo $deactivated_units_total; ?> unit sedang nonaktif (deaktivasi)</div>
@@ -1084,10 +1183,119 @@ html[data-theme="dark"] .am-queue-action:hover {
             </div>
         </div>
 
-        <!-- ZONE 3: Unified Tabbed Workspace (Status Unit & Line Hari Ini — preserved) -->
+        <!-- ZONE 3: Unified Architectural Matrix (Status Unit & Line Hari Ini) -->
+        <?php
+        /* Helper susun cell 6-track agar setiap tab membentuk matriks simetris tanpa orphan. */
+        $build_matrix_cells = function(array $items) {
+            $compact = array();
+            $wide = array();
+            foreach ($items as $it) {
+                if (count($it['units']) >= 7) {
+                    $wide[] = $it;
+                } else {
+                    $compact[] = $it;
+                }
+            }
+            $result = array();
+            $c = count($compact);
+            $w = count($wide);
+
+            if ($w === 1 && $c % 3 === 1) {
+                foreach ($compact as $it) {
+                    $it['span'] = 2;
+                    $result[] = $it;
+                }
+                $wide[0]['span'] = 4;
+                $result[] = $wide[0];
+                return $result;
+            }
+
+            if ($c === 1) {
+                $compact[0]['span'] = 6;
+                $result[] = $compact[0];
+            } elseif ($c === 2) {
+                foreach ($compact as $it) { $it['span'] = 3; $result[] = $it; }
+            } elseif ($c > 0) {
+                $rem = $c % 3;
+                $tail = ($rem === 1) ? 4 : (($rem === 2) ? 2 : 0);
+                $split = $c - $tail;
+                foreach ($compact as $idx => $it) {
+                    $it['span'] = ($idx < $split) ? 2 : 3;
+                    $result[] = $it;
+                }
+            }
+
+            if ($w > 0) {
+                $w_rem = $w % 2;
+                $w_split = $w - $w_rem;
+                foreach ($wide as $idx => $it) {
+                    $it['span'] = ($idx < $w_split) ? 3 : 6;
+                    $result[] = $it;
+                }
+            }
+            return $result;
+        };
+
+        $render_matrix_cell = function(array $cell) use ($escape) {
+            $done_count = intval($cell['done']);
+            $total_count = intval($cell['total']);
+            $pct = $total_count > 0 ? round(($done_count / $total_count) * 100) : 0;
+            $is_complete = $total_count > 0 && $done_count >= $total_count;
+            $ratio_class = $is_complete ? 'am-cell-ratio--complete' : ($done_count > 0 ? 'am-cell-ratio--partial' : '');
+            $span = intval($cell['span'] ?? 2);
+            $units = $cell['units'];
+            $u_count = count($units);
+            $max_len = 0;
+            foreach ($units as $u) {
+                $l = strlen((string)$u['name']);
+                if ($l > $max_len) { $max_len = $l; }
+            }
+            $list_class = 'am-unit-list';
+            if ($u_count >= 5) {
+                $list_class .= ($max_len <= 18) ? ' am-unit-list--grid-sm' : ' am-unit-list--grid-md';
+            }
+        ?>
+            <div class="am-matrix-cell am-span-<?php echo $span; ?> <?php echo $is_complete ? 'am-matrix-cell--complete' : ''; ?>">
+                <div class="am-cell-head">
+                    <?php if (!empty($cell['link_path'])) { ?>
+                        <a class="am-cell-title am-cell-title--link" href="<?php print_link($cell['link_path']); ?>">
+                            <span class="am-cell-title-text"><?php echo $escape($cell['title']); ?></span>
+                            <i class="fa fa-angle-right am-cell-chevron" aria-hidden="true"></i>
+                        </a>
+                    <?php } else { ?>
+                        <span class="am-cell-title">
+                            <span class="am-cell-title-text"><?php echo $escape($cell['title']); ?></span>
+                        </span>
+                    <?php } ?>
+                    <span class="am-cell-ratio <?php echo $ratio_class; ?>" title="<?php echo $escape($done_count . ' dari ' . $total_count . ' unit aktif terisi'); ?>">
+                        <?php if ($is_complete) { ?><i class="fa fa-check" aria-hidden="true"></i><?php } ?>
+                        <span><?php echo $done_count . '/' . $total_count; ?></span>
+                    </span>
+                </div>
+                <div class="am-cell-bar" aria-hidden="true">
+                    <div class="am-cell-bar-fill" style="width: <?php echo $pct; ?>%;"></div>
+                </div>
+                <div class="<?php echo $list_class; ?>">
+                    <?php foreach ($units as $u) {
+                        $is_off = !empty($u['deactivated']);
+                        $is_done = !empty($u['done']);
+                        $item_class = $is_off ? 'am-unit-item--off' : ($is_done ? 'am-unit-item--done' : 'am-unit-item--todo');
+                        $dot_class = $is_off ? 'am-dot--off' : ($is_done ? 'am-dot--done' : 'am-dot--todo');
+                        $status_txt = $is_off ? 'Nonaktif' : ($is_done ? 'Terisi' : 'Belum terisi');
+                    ?>
+                        <div class="am-unit-item <?php echo $item_class; ?>" title="<?php echo $escape($u['name'] . ' — ' . $status_txt); ?>">
+                            <span class="am-dot <?php echo $dot_class; ?>" aria-hidden="true"></span>
+                            <span class="am-unit-label"><?php echo $escape($u['name']); ?></span>
+                            <?php if ($is_off) { ?><span class="am-unit-off-tag">(Nonaktif)</span><?php } ?>
+                        </div>
+                    <?php } ?>
+                </div>
+            </div>
+        <?php }; ?>
+
         <div class="am-surface" id="amUnitSummary">
             <div class="am-workspace-head">
-                <div>
+                <div class="am-workspace-title-wrap">
                     <h2 class="am-pane-title">Status Unit &amp; Line Hari Ini</h2>
                     <p class="am-pane-note">Progress pengisian <?php echo $escape($operational_label); ?></p>
                 </div>
@@ -1096,20 +1304,25 @@ html[data-theme="dark"] .am-queue-action:hover {
                         <?php if($has_packaging){ ?>
                             <li class="nav-item">
                                 <a class="nav-link active" id="am-packaging-tab" data-toggle="pill" href="#am-packaging-pane" role="tab" aria-controls="am-packaging-pane" aria-selected="true">
-                                    Line Packaging <span class="am-tab-count"><?php echo $packaging_done_total . '/' . $packaging_unit_total; ?></span>
+                                    <span>Line Packaging</span>
+                                    <span class="am-tab-count <?php echo $packaging_done_total > 0 ? 'am-tab-count--active' : ''; ?>"><?php echo $packaging_done_total . '/' . $packaging_unit_total; ?></span>
                                 </a>
                             </li>
                         <?php } ?>
                         <?php $area_index = 0; foreach($visible_groups as $area => $machines){
                             $area_index++;
                             $is_first_active = !$has_packaging && $area_index === 1;
-                            $area_today = 0;
-                            foreach ($machines as $m_item) { $area_today += intval($m_item['today_count'] ?? 0); }
+                            $area_units_done = 0;
+                            $area_units_active = 0;
+                            foreach ($machines as $m_item) {
+                                $area_units_done += intval($m_item['units_done'] ?? 0);
+                                $area_units_active += intval($m_item['units_active'] ?? 0);
+                            }
                         ?>
                             <li class="nav-item">
                                 <a class="nav-link <?php echo $is_first_active ? 'active' : ''; ?>" id="am-area-tab-<?php echo $area_index; ?>" data-toggle="pill" href="#am-area-<?php echo $area_index; ?>" role="tab" aria-controls="am-area-<?php echo $area_index; ?>" aria-selected="<?php echo $is_first_active ? 'true' : 'false'; ?>">
-                                    <?php echo $escape($area); ?>
-                                    <?php if($area_today > 0){ ?><span class="am-tab-count"><?php echo $area_today; ?></span><?php } ?>
+                                    <span><?php echo $escape($area_short[$area] ?? $area); ?></span>
+                                    <span class="am-tab-count <?php echo $area_units_done > 0 ? 'am-tab-count--active' : ''; ?>"><?php echo $area_units_done . '/' . $area_units_active; ?></span>
                                 </a>
                             </li>
                         <?php } ?>
@@ -1119,41 +1332,36 @@ html[data-theme="dark"] .am-queue-action:hover {
 
             <?php if($has_packaging || !empty($visible_groups)){ ?>
                 <div class="tab-content">
-                    <?php if($has_packaging){ ?>
+                    <?php if($has_packaging){
+                        $pkg_items = array();
+                        foreach ($packaging_progress as $line => $units) {
+                            $u_list = array();
+                            $done_c = 0;
+                            foreach ($units as $u_name => $u_done) {
+                                $is_d = !empty($u_done);
+                                if ($is_d) { $done_c++; }
+                                $u_list[] = array('name' => $u_name, 'done' => $is_d, 'deactivated' => false);
+                            }
+                            $pkg_items[] = array(
+                                'title' => $line,
+                                'link_path' => '',
+                                'done' => $done_c,
+                                'total' => count($u_list),
+                                'units' => $u_list,
+                            );
+                        }
+                        $pkg_cells = $build_matrix_cells($pkg_items);
+                    ?>
                         <div class="tab-pane fade show active" id="am-packaging-pane" role="tabpanel" aria-labelledby="am-packaging-tab">
-                            <div class="am-packaging-bar">
-                                <span>Unit terisi dari unit dalam akses Anda</span>
+                            <div class="am-matrix-meta">
+                                <span><?php echo count($pkg_cells); ?> line packaging &middot; <?php echo $packaging_done_total; ?> dari <?php echo $packaging_unit_total; ?> unit terisi</span>
                                 <span class="am-legend">
                                     <span class="am-legend-item"><span class="am-dot am-dot--done"></span> Terisi</span>
                                     <span class="am-legend-item"><span class="am-dot am-dot--todo"></span> Belum</span>
                                 </span>
                             </div>
-                            <div class="am-line-grid">
-                                <?php foreach ($packaging_progress as $line => $units) {
-                                    $done_count = count(array_filter($units));
-                                    $total_count = count($units);
-                                    $pct = $total_count > 0 ? round(($done_count / $total_count) * 100) : 0;
-                                    $is_complete = $total_count > 0 && $done_count === $total_count;
-                                    $ratio_class = $is_complete ? 'am-line-ratio--complete' : ($done_count > 0 ? 'am-line-ratio--partial' : '');
-                                ?>
-                                    <div class="am-line-row <?php echo $is_complete ? 'am-line-row--complete' : ''; ?>">
-                                        <div class="am-line-top">
-                                            <span class="am-line-name"><?php echo $escape($line); ?></span>
-                                            <span class="am-line-ratio <?php echo $ratio_class; ?>"><?php echo $done_count . '/' . $total_count; ?></span>
-                                        </div>
-                                        <div class="am-line-track" aria-hidden="true">
-                                            <div class="am-line-fill" style="width: <?php echo $pct; ?>%;"></div>
-                                        </div>
-                                        <div class="am-unit-chips">
-                                            <?php foreach ($units as $name => $done) { ?>
-                                                <span class="am-unit-chip <?php echo $done ? 'am-unit-chip--done' : 'am-unit-chip--todo'; ?>" title="<?php echo $escape($name . ' — ' . ($done ? 'Terisi' : 'Belum terisi')); ?>">
-                                                    <?php if ($done) { ?><i class="fa fa-check" aria-hidden="true"></i><?php } else { ?><span class="am-dot am-dot--todo" aria-hidden="true"></span><?php } ?>
-                                                    <span><?php echo $escape($name); ?></span>
-                                                </span>
-                                            <?php } ?>
-                                        </div>
-                                    </div>
-                                <?php } ?>
+                            <div class="am-matrix-grid">
+                                <?php foreach ($pkg_cells as $cell) { $render_matrix_cell($cell); } ?>
                             </div>
                         </div>
                     <?php } ?>
@@ -1161,17 +1369,40 @@ html[data-theme="dark"] .am-queue-action:hover {
                     <?php $area_index = 0; foreach($visible_groups as $area => $machines){
                         $area_index++;
                         $is_first_active = !$has_packaging && $area_index === 1;
+                        $area_done_sum = 0;
+                        $area_active_sum = 0;
+                        $area_has_off = false;
+                        $area_items = array();
+                        foreach ($machines as $machine) {
+                            $m_units = is_array($machine['units'] ?? null) ? $machine['units'] : array();
+                            foreach ($m_units as $mu) {
+                                if (!empty($mu['deactivated'])) { $area_has_off = true; }
+                            }
+                            $m_done = intval($machine['units_done'] ?? 0);
+                            $m_active = intval($machine['units_active'] ?? count($m_units));
+                            $area_done_sum += $m_done;
+                            $area_active_sum += $m_active;
+                            $area_items[] = array(
+                                'title' => $machine['label'] ?? $machine['key'] ?? '-',
+                                'link_path' => ($machine['key'] ?? '') . '/',
+                                'done' => $m_done,
+                                'total' => $m_active,
+                                'units' => $m_units,
+                            );
+                        }
+                        $area_cells = $build_matrix_cells($area_items);
                     ?>
                         <div class="tab-pane fade <?php echo $is_first_active ? 'show active' : ''; ?>" id="am-area-<?php echo $area_index; ?>" role="tabpanel" aria-labelledby="am-area-tab-<?php echo $area_index; ?>">
-                            <div class="am-machine-grid">
-                                <?php foreach($machines as $machine){
-                                    $m_count = intval($machine['today_count'] ?? 0);
-                                ?>
-                                    <a class="am-machine-link" href="<?php print_link(($machine['key'] ?? '') . '/'); ?>">
-                                        <span class="am-machine-name"><?php echo $escape($machine['label'] ?? $machine['key'] ?? '-'); ?></span>
-                                        <span class="am-machine-count <?php echo $m_count > 0 ? 'am-machine-count--active' : ''; ?>" title="Form hari ini"><?php echo $m_count; ?></span>
-                                    </a>
-                                <?php } ?>
+                            <div class="am-matrix-meta">
+                                <span><?php echo count($area_cells); ?> modul mesin &middot; <?php echo $area_done_sum; ?> dari <?php echo $area_active_sum; ?> unit aktif terisi &middot; klik nama modul untuk membuka form</span>
+                                <span class="am-legend">
+                                    <span class="am-legend-item"><span class="am-dot am-dot--done"></span> Terisi</span>
+                                    <span class="am-legend-item"><span class="am-dot am-dot--todo"></span> Belum</span>
+                                    <?php if ($area_has_off) { ?><span class="am-legend-item"><span class="am-dot am-dot--off"></span> Nonaktif</span><?php } ?>
+                                </span>
+                            </div>
+                            <div class="am-matrix-grid">
+                                <?php foreach ($area_cells as $cell) { $render_matrix_cell($cell); } ?>
                             </div>
                         </div>
                     <?php } ?>

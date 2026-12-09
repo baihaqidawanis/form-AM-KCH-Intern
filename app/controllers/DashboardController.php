@@ -73,7 +73,9 @@ class DashboardController extends SecureController{
 		return $this->GetModel()->rawQuery(implode("\nUNION ALL\n", $branches), $params);
 	}
 
-	/** Hitung unit fisik (mesin nyata) yang aktif & nonaktif dalam cakupan modul user. */
+	/**
+	 * Hitung unit fisik aktif/nonaktif sekaligus daftar unit per modul dalam 1 query tunggal.
+	 */
 	private function physicalUnitStats(array $machines){
 		$keys = array();
 		foreach($machines as $m){
@@ -82,31 +84,85 @@ class DashboardController extends SecureController{
 			}
 		}
 		if(empty($keys)){
-			return array('total_units' => 0, 'active_units' => 0, 'deactivated_units' => 0);
+			return array(
+				'total_units' => 0,
+				'active_units' => 0,
+				'deactivated_units' => 0,
+				'by_module' => array(),
+			);
 		}
 		try{
 			$placeholders = implode(', ', array_fill(0, count($keys), '?'));
-			$row = $this->GetModel()->rawQueryOne(
-				"SELECT COUNT(DISTINCT u.mesin_id) AS total_units,
-					COUNT(DISTINCT u.mesin_id) FILTER (WHERE h.id IS NULL) AS active_units,
-					COUNT(DISTINCT u.mesin_id) FILTER (WHERE h.id IS NOT NULL) AS deactivated_units
+			$unitRows = $this->GetModel()->rawQuery(
+				"SELECT u.machine_key, u.mesin_id, m.nama_mesin,
+					CASE WHEN h.id IS NOT NULL THEN 1 ELSE 0 END AS is_deactivated
 				 FROM machine_module_units u
 				 JOIN mesin m ON m.id = u.mesin_id
 				 LEFT JOIN riwayat_status_mesin h ON h.mesin_id = m.id AND h.ended_at IS NULL
-				 WHERE u.machine_key IN ({$placeholders})",
+				 WHERE u.machine_key IN ({$placeholders})
+				 ORDER BY u.machine_key, m.nama_mesin",
 				$keys
 			);
-			if(is_array($row) && intval($row['total_units'] ?? 0) > 0){
-				return array(
-					'total_units' => intval($row['total_units']),
-					'active_units' => intval($row['active_units']),
-					'deactivated_units' => intval($row['deactivated_units']),
-				);
+			if(is_array($unitRows) && !empty($unitRows)){
+				$globalUnits = array();
+				$byModule = array();
+				$seenModuleUnit = array();
+				foreach($unitRows as $ur){
+					$mKey = (string)($ur['machine_key'] ?? '');
+					$mId = intval($ur['mesin_id'] ?? 0);
+					$mName = trim((string)($ur['nama_mesin'] ?? ''));
+					$deactivated = intval($ur['is_deactivated'] ?? 0) === 1;
+					if($mKey === '' || $mId <= 0 || $mName === ''){
+						continue;
+					}
+					if(!isset($globalUnits[$mId])){
+						$globalUnits[$mId] = $deactivated;
+					} elseif(!$deactivated){
+						$globalUnits[$mId] = false;
+					}
+					$pairKey = $mKey . ':' . $mId;
+					if(isset($seenModuleUnit[$pairKey])){
+						continue;
+					}
+					$seenModuleUnit[$pairKey] = true;
+					$byModule[$mKey][] = array(
+						'id' => $mId,
+						'name' => $mName,
+						'deactivated' => $deactivated,
+					);
+				}
+				foreach($byModule as $mKey => &$list){
+					usort($list, function($a, $b){
+						return strnatcasecmp($a['name'], $b['name']);
+					});
+				}
+				unset($list);
+
+				$totalUnits = count($globalUnits);
+				$deactivatedUnits = 0;
+				foreach($globalUnits as $isOff){
+					if($isOff){
+						$deactivatedUnits++;
+					}
+				}
+				if($totalUnits > 0){
+					return array(
+						'total_units' => $totalUnits,
+						'active_units' => $totalUnits - $deactivatedUnits,
+						'deactivated_units' => $deactivatedUnits,
+						'by_module' => $byModule,
+					);
+				}
 			}
 		}catch(Throwable $e){
 			error_log('Dashboard physical unit count fallback: ' . $e->getMessage());
 		}
-		return array('total_units' => count($keys), 'active_units' => count($keys), 'deactivated_units' => 0);
+		return array(
+			'total_units' => count($keys),
+			'active_units' => count($keys),
+			'deactivated_units' => 0,
+			'by_module' => array(),
+		);
 	}
 
 	private function buildDashboardData($days){
@@ -181,6 +237,7 @@ class DashboardController extends SecureController{
 		$urgent = array();
 		$todayByMachine = array();
 		$filledUnitsToday = array();
+		$filledUnitNamesToday = array();
 		foreach($machines as $machine){
 			$todayByMachine[$machine['key']] = 0;
 		}
@@ -219,8 +276,12 @@ class DashboardController extends SecureController{
 				$todayTotal++;
 				$shiftToday[$shiftKey]++;
 				$todayByMachine[$row['machine_key']] = intval($todayByMachine[$row['machine_key']] ?? 0) + 1;
-				$unitIdentifier = !empty($row['mesin_id']) ? ('id:' . intval($row['mesin_id'])) : ($row['machine_key'] . ':' . strtolower(trim((string)($row['machine_name'] ?? ''))));
+				$normName = strtolower(trim((string)($row['machine_name'] ?? '')));
+				$unitIdentifier = !empty($row['mesin_id']) ? ('id:' . intval($row['mesin_id'])) : ($row['machine_key'] . ':' . $normName);
 				$filledUnitsToday[$unitIdentifier] = true;
+				if($normName !== ''){
+					$filledUnitNamesToday[$row['machine_key']][$normName] = true;
+				}
 				if($approved){
 					$todayApproved++;
 				}
@@ -251,12 +312,52 @@ class DashboardController extends SecureController{
 			return strcmp((string)$b['created_at'], (string)$a['created_at']);
 		});
 
+		$unitStats = $this->physicalUnitStats($machines);
+		$unitsByModule = $unitStats['by_module'] ?? array();
+
 		$machineGroups = array();
 		foreach($areaLabels as $area){
 			$machineGroups[$area] = array();
 		}
 		foreach($machines as $machine){
-			$machine['today_count'] = intval($todayByMachine[$machine['key']] ?? 0);
+			$mKey = $machine['key'];
+			$machine['today_count'] = intval($todayByMachine[$mKey] ?? 0);
+			$rawUnits = $unitsByModule[$mKey] ?? array();
+			$unitItems = array();
+			$unitsDone = 0;
+			$unitsActive = 0;
+			if(!empty($rawUnits)){
+				foreach($rawUnits as $ru){
+					$isOff = !empty($ru['deactivated']);
+					$uNameKey = strtolower(trim((string)$ru['name']));
+					$isDone = isset($filledUnitsToday['id:' . intval($ru['id'])])
+						|| isset($filledUnitNamesToday[$mKey][$uNameKey]);
+					if(!$isOff){
+						$unitsActive++;
+						if($isDone){
+							$unitsDone++;
+						}
+					}
+					$unitItems[] = array(
+						'name' => $ru['name'],
+						'done' => $isDone,
+						'deactivated' => $isOff,
+					);
+				}
+			} else {
+				// Fallback jika tabel machine_module_units belum tersedia (mis. DB test)
+				$isDone = $machine['today_count'] > 0;
+				$unitsActive = 1;
+				$unitsDone = $isDone ? 1 : 0;
+				$unitItems[] = array(
+					'name' => $machine['label'],
+					'done' => $isDone,
+					'deactivated' => false,
+				);
+			}
+			$machine['units'] = $unitItems;
+			$machine['units_done'] = $unitsDone;
+			$machine['units_active'] = $unitsActive;
 			$machineGroups[$machine['area']][] = $machine;
 		}
 
@@ -266,7 +367,6 @@ class DashboardController extends SecureController{
 				$activeModulesToday++;
 			}
 		}
-		$unitStats = $this->physicalUnitStats($machines);
 		$filledPhysicalUnitsToday = count($filledUnitsToday);
 		$firstPassOkSessions = max(0, $periodTotal - $periodNokSessions);
 		$firstPassOkRate = $periodTotal > 0 ? round(($firstPassOkSessions / $periodTotal) * 100) : 100;

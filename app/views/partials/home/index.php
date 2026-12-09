@@ -8,48 +8,79 @@ $home_areas = array(
         'label' => 'Compounding',
         'color' => '#007A33',
         'machines' => array(
-            array('path' => 'cosmec', 'label' => 'Cosmec', 'count' => intval($comp_model->getcount_cosmec())),
-            array('path' => 'fbd_glatt', 'label' => 'FBD Glatt', 'count' => intval($comp_model->getcount_fbd_glatt())),
-            array('path' => 'fbd_jaw_chuan', 'label' => 'FBD Jaw Chuan', 'count' => intval($comp_model->getcount_fbd_jaw_chuan())),
-            array('path' => 'granulator', 'label' => 'Granulator', 'count' => intval($comp_model->getcount_granulator())),
-            array('path' => 'mixing_tank', 'label' => 'Mixing Tank', 'count' => intval($comp_model->getcount_mixing_tank())),
-            array('path' => 'storage_tank', 'label' => 'Storage Tank Silverson', 'count' => intval($comp_model->getcount_storage_tank())),
-            array('path' => 'storage_tank_tetrapak', 'label' => 'Storage Tank Tetrapak', 'count' => intval($comp_model->getcount_storage_tank_tetrapak())),
-            array('path' => 'supermixer', 'label' => 'Supermixer', 'count' => intval($comp_model->getcount_supermixer())),
+            array('path' => 'cosmec', 'label' => 'Cosmec'),
+            array('path' => 'fbd_glatt', 'label' => 'FBD Glatt'),
+            array('path' => 'fbd_jaw_chuan', 'label' => 'FBD Jaw Chuan'),
+            array('path' => 'granulator', 'label' => 'Granulator'),
+            array('path' => 'mixing_tank', 'label' => 'Mixing Tank'),
+            array('path' => 'storage_tank', 'label' => 'Storage Tank Silverson'),
+            array('path' => 'storage_tank_tetrapak', 'label' => 'Storage Tank Tetrapak'),
+            array('path' => 'supermixer', 'label' => 'Supermixer'),
         ),
     ),
     array(
         'label' => 'Filling',
         'color' => '#5EA832',
         'machines' => array(
-            array('path' => 'illapak_1_2', 'label' => 'Ilapak 1 - 2', 'count' => intval($comp_model->getcount_illapak_1_2())),
-            array('path' => 'illapak_3_12', 'label' => 'Ilapak 3 - 12', 'count' => intval($comp_model->getcount_illapak_3_12())),
-            array('path' => 'joeya', 'label' => 'JOYEA', 'count' => intval($comp_model->getcount_joeya())),
-            array('path' => 'sig', 'label' => 'SIG', 'count' => intval($comp_model->getcount_sig())),
-            array('path' => 'unifill_b', 'label' => 'Unifill', 'count' => intval($comp_model->getcount_unifill_b())),
+            array('path' => 'illapak_1_2', 'label' => 'Ilapak 1 - 2'),
+            array('path' => 'illapak_3_12', 'label' => 'Ilapak 3 - 12'),
+            array('path' => 'joeya', 'label' => 'JOYEA'),
+            array('path' => 'sig', 'label' => 'SIG'),
+            array('path' => 'unifill_b', 'label' => 'Unifill'),
         ),
     ),
     array(
         'label' => 'Kemas',
         'color' => '#475569',
         'machines' => array(
-            array('path' => 'jihcheng', 'label' => 'Jihcheng', 'count' => intval($comp_model->getcount_jihcheng())),
-            array('path' => 'jinsung_1_4', 'label' => 'Jinsung 1 - 4', 'count' => intval($comp_model->getcount_jinsung_1_4())),
-            array('path' => 'jinsung_5', 'label' => 'Jinsung 5', 'count' => intval($comp_model->getcount_jinsung_5())),
+            array('path' => 'jihcheng', 'label' => 'Jihcheng'),
+            array('path' => 'jinsung_1_4', 'label' => 'Jinsung 1 - 4'),
+            array('path' => 'jinsung_5', 'label' => 'Jinsung 5'),
         ),
     ),
     array(
         'label' => 'Wrapping & Pack',
         'color' => '#94A3B8',
         'machines' => array(
-            array('path' => 'best_pack', 'label' => 'Best Pack', 'count' => intval($comp_model->getcount_best_pack())),
-            array('path' => 'check_weigher', 'label' => 'Check Weigher', 'count' => intval($comp_model->getcount_check_weigher())),
-            array('path' => 'chimei', 'label' => 'Chimei', 'count' => intval($comp_model->getcount_chimei())),
-            array('path' => 'conveyor_sig', 'label' => 'Conveyor SIG', 'count' => intval($comp_model->getcount_conveyor_sig())),
-            array('path' => 'temach', 'label' => 'Temach', 'count' => intval($comp_model->getcount_temach())),
+            array('path' => 'best_pack', 'label' => 'Best Pack'),
+            array('path' => 'check_weigher', 'label' => 'Check Weigher'),
+            array('path' => 'chimei', 'label' => 'Chimei'),
+            array('path' => 'conveyor_sig', 'label' => 'Conveyor SIG'),
+            array('path' => 'temach', 'label' => 'Temach'),
         ),
     ),
 );
+
+/*
+ * Staff/Operator (role 4/5) hanya melihat mesin di area penugasannya, sama
+ * seperti sidebar dan Dashboard AM. Filter dijalankan sebelum getcount_*()
+ * supaya mesin yang tidak diizinkan tidak ikut di-query.
+ */
+$home_role = intval(get_active_user('user_role_id'));
+$home_user_area = trim((string) get_active_user('area'));
+$home_restricted = in_array($home_role, array(4, 5), true)
+    && strtolower(preg_replace('/\s+/', ' ', $home_user_area)) !== 'semua area';
+
+$allowed_machine_keys = array();
+foreach ($home_areas as $area_index => $ha) {
+    $visible = array();
+    foreach ($ha['machines'] as $hm) {
+        if (!preg_match('/^[a-z0-9_]+$/', $hm['path']) || !ACL::is_machine_allowed($hm['path'])) {
+            continue;
+        }
+        $count_method = 'getcount_' . $hm['path'];
+        $hm['count'] = intval($comp_model->$count_method());
+        $visible[] = $hm;
+        $allowed_machine_keys[] = $hm['path'];
+    }
+    if (empty($visible)) {
+        unset($home_areas[$area_index]);
+        continue;
+    }
+    $home_areas[$area_index]['machines'] = $visible;
+}
+$home_areas = array_values($home_areas);
+$home_area_count = count($home_areas);
 
 $total_today = 0;
 foreach ($home_areas as $ha) {
@@ -62,12 +93,18 @@ foreach ($home_areas as $ha) {
 $active_physical_units = 0;
 $filled_physical_units = 0;
 try {
+    if (empty($allowed_machine_keys)) {
+        throw new RuntimeException('Tidak ada modul mesin yang diizinkan untuk akun ini.');
+    }
     $home_db = $comp_model->GetModel();
+    $key_placeholders = implode(', ', array_fill(0, count($allowed_machine_keys), '?'));
     $u_row = $home_db->rawQueryOne(
         "SELECT COUNT(DISTINCT u.mesin_id) FILTER (WHERE h.id IS NULL) AS active_units
          FROM machine_module_units u
          JOIN mesin m ON m.id = u.mesin_id
-         LEFT JOIN riwayat_status_mesin h ON h.mesin_id = m.id AND h.ended_at IS NULL"
+         LEFT JOIN riwayat_status_mesin h ON h.mesin_id = m.id AND h.ended_at IS NULL
+         WHERE u.machine_key IN ({$key_placeholders})",
+        $allowed_machine_keys
     );
     $active_physical_units = intval($u_row['active_units'] ?? 0);
     if ($total_today > 0) {
@@ -226,9 +263,21 @@ try {
     transform: translateX(2px);
 }
 
-@media (max-width: 1199.98px) { .am-home-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; } }
+/* Area yang tampil < 4 (Staff/Operator per area): kolom ikut jumlah area, lembar tidak melebar kosong. */
+.am-home-sheet--areas-1 { max-width: 460px; }
+.am-home-sheet--areas-2 { max-width: 880px; }
+.am-home-sheet--areas-3 { max-width: 1240px; }
+.am-home-columns--areas-1 { grid-template-columns: minmax(0, 1fr); }
+.am-home-columns--areas-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.am-home-columns--areas-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.am-home-empty { color: var(--ak-muted, #6E6E73); font-size: .9rem; margin: 0; text-align: center; padding: 18px 0; }
+
+@media (max-width: 1199.98px) {
+    .am-home-columns, .am-home-columns--areas-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .am-home-columns--areas-1 { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 575.98px) {
-    .am-home-columns { grid-template-columns: 1fr; gap: 20px; }
+    .am-home-columns, .am-home-columns--areas-2, .am-home-columns--areas-3 { grid-template-columns: 1fr; gap: 20px; }
     .am-home-sheet { padding: 16px; }
 }
 </style>
@@ -238,7 +287,7 @@ try {
         <div class="am-home-head d-flex flex-wrap align-items-end justify-content-between">
             <div>
                 <h1 class="am-home-title">Daftar Mesin AM</h1>
-                <p class="am-home-sub">Pilih mesin untuk mengisi atau melihat riwayat Autonomous Maintenance hari ini</p>
+                <p class="am-home-sub">Pilih mesin untuk mengisi atau melihat riwayat Autonomous Maintenance hari ini<?php if ($home_restricted) { ?> &middot; Area penugasan Anda: <strong><?php echo htmlspecialchars($home_user_area !== '' ? $home_user_area : '-'); ?></strong><?php } ?></p>
             </div>
             <div class="am-home-stats">
                 <span class="am-home-kpi"><strong><?php echo $total_today; ?></strong> form hari ini</span>
@@ -250,8 +299,12 @@ try {
             </div>
         </div>
 
-        <div class="am-home-sheet">
-            <div class="am-home-columns">
+        <?php $home_layout_suffix = ($home_area_count > 0 && $home_area_count < 4) ? ' am-home-sheet--areas-' . $home_area_count : ''; ?>
+        <div class="am-home-sheet<?php echo $home_layout_suffix; ?>">
+            <?php if ($home_area_count === 0) { ?>
+                <p class="am-home-empty">Belum ada mesin yang terhubung dengan area penugasan akun Anda. Hubungi administrator untuk memperbarui area akun.</p>
+            <?php } ?>
+            <div class="am-home-columns<?php echo str_replace('am-home-sheet--', 'am-home-columns--', $home_layout_suffix); ?>">
                 <?php foreach ($home_areas as $area) {
                     $area_sum = 0;
                     foreach ($area['machines'] as $m) { $area_sum += $m['count']; }

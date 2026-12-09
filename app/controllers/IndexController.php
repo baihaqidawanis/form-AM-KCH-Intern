@@ -150,7 +150,7 @@ class IndexController extends BaseController
 			}
 			//URS: username akun baru wajib format NIK, password wajib kompleksitas tertentu
 			if (!empty($modeldata['username']) && !is_valid_nik_username($modeldata['username'])) {
-				$this->view->page_error[] = "Username harus berupa NIK (Nomor Induk Karyawan): huruf dan/atau angka, maksimal 11 karakter.";
+				$this->view->page_error[] = "Username harus berupa NIK (Nomor Induk Karyawan): huruf dan/atau angka, maksimal 30 karakter.";
 			}
 			if (!empty($password_text) && !is_valid_password_complexity($password_text)) {
 				$this->view->page_error[] = "Password minimal 8 karakter dan harus mengandung huruf besar, huruf kecil, angka, dan karakter spesial.";

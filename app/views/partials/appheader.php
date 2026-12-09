@@ -14,15 +14,31 @@ if (!empty($header_pict)) {
         <?php 
         if(user_login_status() == true ){ 
         ?>
-        <button type="button" id="sidebarCollapse" class="btn btn-kalbe-hamburger mr-3">
-            <span class="navbar-toggler-icon"></span>
+        <button type="button" id="sidebarCollapse" class="btn btn-kalbe-hamburger mr-2" title="Buka / Tutup Menu Samping" aria-label="Buka atau tutup menu samping">
+            <svg class="ak-sidebar-toggle-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+                <line x1="9" y1="4" x2="9" y2="20"></line>
+            </svg>
         </button>
         <?php 
         } 
         ?>
-        <a class="navbar-brand" href="<?php print_link(HOME_PAGE) ?>">
+        <?php
+        $brand_main = SITE_NAME;
+        $brand_sub = '';
+        if (stripos(SITE_NAME, ' Site ') !== false) {
+            $brand_parts = explode(' Site ', SITE_NAME, 2);
+            $brand_main = trim($brand_parts[0]);
+            $brand_sub = 'Site ' . trim($brand_parts[1]);
+        }
+        ?>
+        <a class="navbar-brand" href="<?php print_link(HOME_PAGE) ?>" title="<?php echo htmlspecialchars(SITE_NAME, ENT_QUOTES, 'UTF-8'); ?>">
             <?php $logo_ver = @filemtime(ROOT . SITE_LOGO) ?: '1'; ?>
-            <img class="img-responsive" src="<?php print_link(SITE_LOGO . '?v=' . $logo_ver); ?>" style="max-height: 38px; margin-right: 8px; vertical-align: middle;" /> <?php echo SITE_NAME ?>
+            <img class="img-responsive" src="<?php print_link(SITE_LOGO . '?v=' . $logo_ver); ?>" alt="Kalbe" />
+            <span class="ak-brand-stack">
+                <span class="ak-brand-name"><?php echo htmlspecialchars($brand_main, ENT_QUOTES, 'UTF-8'); ?></span>
+                <?php if ($brand_sub !== '') { ?><span class="ak-brand-sub"><?php echo htmlspecialchars($brand_sub, ENT_QUOTES, 'UTF-8'); ?></span><?php } ?>
+            </span>
         </a>
         <div class="d-flex align-items-center ml-auto" style="gap: 8px;">
             <button type="button" id="akThemeToggle" class="ak-theme-toggle" title="Ubah ke Mode Gelap" aria-label="Ubah tema tampilan" aria-pressed="false">

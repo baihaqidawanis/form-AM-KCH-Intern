@@ -507,8 +507,8 @@ function format_am_date($date)
  * URS: username akun baru wajib format NIK. NIK di sini = Nomor Induk
  * Karyawan pabrik (bukan NIK KTP 16 digit) -- dikonfirmasi user: formatnya
  * variatif (1-3 huruf prefix + 7-8 digit angka), jadi divalidasi sebagai
- * alfanumerik maks 11 karakter, bukan panjang/pola pasti. Cuma dipakai buat
- * akun BARU (register/add user), gak
+ * alfanumerik maks 30 karakter, bukan panjang/pola pasti. Cuma dipakai buat
+ * akun BARU (register/add user) dan lupa password, gak
  * diterapin retroaktif ke akun lama yang usernamenya bukan format ini (misal
  * 'superadmin', atau akun dummy testing kayak 'MANAGE01') -- validasi ini
  * cuma jalan di add(), gak pernah di-recheck pas login/edit akun existing.
@@ -517,8 +517,8 @@ function format_am_date($date)
 function is_valid_nik_username($username)
 {
 	// NIK di pabrik ini formatnya variatif (1-3 huruf prefix + 7-8 digit angka),
-	// jadi gak dipatok panjang pasti/pola pasti -- cukup alfanumerik, maks 11 karakter.
-	return (bool) preg_match('/^[A-Za-z0-9]{1,11}$/', (string) $username);
+	// jadi gak dipatok panjang pasti/pola pasti -- cukup alfanumerik, maks 30 karakter.
+	return (bool) preg_match('/^[A-Za-z0-9]{1,30}$/', (string) $username);
 }
 
 /**
