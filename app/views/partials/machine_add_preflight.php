@@ -10,6 +10,9 @@ $selected_machine_id = intval($data['selected_machine_id'] ?? 0);
 $single_unit = !empty($data['single_unit']);
 $duplicate = $data['duplicate'] ?? null;
 $operational_date = $data['operational_date'] ?? '';
+$progress = $data['progress'] ?? null;
+$saved_id = intval($data['saved_id'] ?? 0);
+$all_filled = $progress && empty($units);
 ?>
 <section class="page">
   <div class="bg-light p-3 mb-3">
@@ -34,6 +37,21 @@ $operational_date = $data['operational_date'] ?? '';
               </div>
             <?php } ?>
 
+            <?php if ($saved_id) { ?>
+              <div class="alert alert-success">
+                <strong><i class="fa fa-check-circle"></i> Form AM tersimpan.</strong>
+                <a class="alert-link ml-1" href="<?php print_link($machine_key . '/view/' . $saved_id); ?>">Lihat hasilnya</a>
+              </div>
+            <?php } ?>
+
+            <?php if ($progress) { ?>
+              <p class="mb-3"><strong><?php echo intval($progress['done']); ?> dari <?php echo intval($progress['total']); ?></strong> unit aktif sudah terisi untuk tanggal operasional <?php echo htmlspecialchars(date('d/m/Y', strtotime($operational_date))); ?>.</p>
+            <?php } ?>
+
+            <?php if ($all_filled) { ?>
+              <div class="alert alert-info mb-3">Semua unit aktif sudah terisi. Tidak ada pemeriksaan yang tersisa hari ini.</div>
+              <a class="btn btn-primary px-4" href="<?php print_link($machine_key); ?>">Lihat Daftar <?php echo htmlspecialchars($display_name); ?></a>
+            <?php } else { ?>
             <form id="am-preflight-form" method="get" action="<?php print_link($machine_key . '/add'); ?>">
               <?php if ($uses_shift) { ?>
                 <div class="form-group">
@@ -55,7 +73,7 @@ $operational_date = $data['operational_date'] ?? '';
                 </div>
               <?php } else { ?>
                 <div class="form-group">
-                  <label class="font-weight-bold" for="preflight-machine">Unit Mesin <span class="text-danger">*</span></label>
+                  <label class="font-weight-bold" for="preflight-machine">Unit Mesin <?php echo $progress ? 'yang Belum Terisi ' : ''; ?><span class="text-danger">*</span></label>
                   <select required id="preflight-machine" name="mesin" class="custom-select">
                     <option value="">Pilih unit mesin ...</option>
                     <?php foreach ($units as $unit) { ?><option value="<?php echo intval($unit['id']); ?>" <?php echo $selected_machine_id === intval($unit['id']) ? 'selected' : ''; ?>><?php echo htmlspecialchars($unit['nama_mesin']); ?><?php echo !empty($unit['nomor_seri']) ? ' - ' . htmlspecialchars($unit['nomor_seri']) : ''; ?></option><?php } ?>
@@ -65,6 +83,7 @@ $operational_date = $data['operational_date'] ?? '';
 
               <button type="submit" class="btn btn-primary px-4">Mulai Pengisian AM</button>
             </form>
+            <?php } ?>
           </div>
         </div>
       </div>

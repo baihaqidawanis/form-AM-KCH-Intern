@@ -3,6 +3,7 @@
 class Storage_tankController extends BaseMachineController
 {
 	protected $machineKey = 'storage_tank';
+	protected $fillUnitsInSequence = true;
 	protected $displayName = 'Storage Tank Silverson';
 	protected $parts = array(
 

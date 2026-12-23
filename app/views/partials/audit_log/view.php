@@ -68,9 +68,9 @@ $show_export_btn = $this->show_export_btn;
                                     <tr  class="td-UserID">
                                         <th class="title"> Userid: </th>
                                         <td class="value">
-                                            <a size="sm" class="btn btn-sm btn-primary page-modal" href="<?php print_link("masterdetail/index/audit_log/users/nama/" . urlencode($data['UserID'])) ?>">
+                                            <?php if (ACL::is_allowed('users/view')) { ?><a size="sm" class="btn btn-sm btn-primary page-modal" href="<?php print_link("masterdetail/index/audit_log/users/nama/" . urlencode($data['UserID'])) ?>">
                                                 <i class="fa fa-eye"></i> <?php echo !empty($data['user_username']) ? htmlspecialchars($data['user_username']) : $data['UserID']; ?>
-                                            </a>
+                                            </a><?php } else { echo htmlspecialchars(!empty($data['user_username']) ? $data['user_username'] : (string)$data['UserID']); } ?>
                                         </td>
                                     </tr>
                                     <tr  class="td-SQLQuery">

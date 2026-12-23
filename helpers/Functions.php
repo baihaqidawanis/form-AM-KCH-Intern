@@ -162,6 +162,10 @@ function render_error($response = null, $code = 501)
 		$response = json_encode($response);
 	}
 	header("HTTP/1.1 $code $response", true, $code);
+	// Body kosong membuat Chrome/Edge menggantinya dengan halaman error abu-abu
+	// bawaan browser, sehingga pesan aplikasi tidak pernah terlihat.
+	header('Content-Type: text/plain; charset=utf-8');
+	echo $response;
 	exit;
 }
 

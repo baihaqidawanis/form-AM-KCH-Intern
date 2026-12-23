@@ -125,6 +125,15 @@ class ApiClient
         return $this->lastBody;
     }
 
+    /** Nama cookie sesi diturunkan dari folder instalasi (lihat index.php), jadi dicari lewat prefix. */
+    public function sessionCookieValue(): ?string
+    {
+        foreach ($this->jar->toArray() as $cookie) {
+            if (strpos((string)($cookie['Name'] ?? ''), 'FORMAM_') === 0) { return (string)$cookie['Value']; }
+        }
+        return null;
+    }
+
     public function cookieValue(string $name): ?string
     {
         foreach ($this->jar->toArray() as $cookie) {

@@ -48,9 +48,9 @@ class AuthTest extends TestCase
     {
         $client = new ApiClient();
         $client->get('');
-        $before = $client->cookieValue(session_name());
+        $before = $client->sessionCookieValue();
         $client->loginAs('operator');
-        $after = $client->cookieValue(session_name());
+        $after = $client->sessionCookieValue();
 
         $this->assertNotEmpty($before);
         $this->assertNotEmpty($after);

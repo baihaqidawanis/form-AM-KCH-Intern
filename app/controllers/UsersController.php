@@ -108,7 +108,8 @@ class UsersController extends SecureController{
 				2 => 'Manager',
 				3 => 'Supervisor',
 				4 => 'Staff',
-				5 => 'Operator'
+				5 => 'Operator',
+				6 => 'QA'
 			)
 		);
 		$this->view->page_title = 'Export User';

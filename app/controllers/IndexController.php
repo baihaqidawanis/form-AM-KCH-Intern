@@ -106,8 +106,10 @@ class IndexController extends BaseController
 			$username = trim($modeldata['username']);
 			$password = $modeldata['password'];
 			$this->login_user($username, $password);
+		} elseif (user_login_status() == true) {
+			$this->redirect(HOME_PAGE);
 		} else {
-			$this->set_page_error("Invalid request");
+			// Alamat ini bisa dibuka langsung (bookmark/shortcut): cukup tampilkan form login.
 			$this->render_view("index/login.php");
 		}
 	}

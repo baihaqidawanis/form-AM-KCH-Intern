@@ -205,7 +205,8 @@ INSERT INTO "roles" ("role_id", "role_name") OVERRIDING SYSTEM VALUE VALUES
   (2, 'Manager'),
   (3, 'Supervisor'),
   (4, 'Staff'),
-  (5, 'Operator')
+  (5, 'Operator'),
+  (6, 'QA')
 ON CONFLICT DO NOTHING;
 SELECT setval(pg_get_serial_sequence('"roles"', 'role_id'), COALESCE((SELECT MAX("role_id") FROM "roles"), 1));
 

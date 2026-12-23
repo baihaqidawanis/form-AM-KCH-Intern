@@ -54,6 +54,7 @@ $part_shift_schedules = $d['part_shift_schedules'] ?? array();
                   <th class="align-middle py-3" style="min-width: 140px;">
                     <div class="font-weight-bold text-dark" style="font-size: 0.95rem;">Shift <?php echo htmlspecialchars($row['shift']); ?></div>
                     <div class="small text-muted mb-1"><i class="fa fa-user-circle-o mr-1"></i><?php echo htmlspecialchars($row['user_create']); ?></div>
+                    <?php echo ShiftWindow::offBadge($row); ?>
                     <a class="btn btn-xs btn-sm btn-outline-success px-2 py-0" style="font-size: 0.75rem; border-radius: 6px;" href="<?php print_link($d['machine_key'] . '/view/' . urlencode($row[$d['id_column']])); ?>">
                       <i class="fa fa-eye mr-1"></i> View
                     </a>

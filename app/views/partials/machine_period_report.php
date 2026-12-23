@@ -178,6 +178,9 @@ if (!function_exists('get_period_image_src')) {
       $css_page_margin = '3.5mm 8mm';
   }
 ?>
+  <?php if (!empty($d['is_empty']) && !$hide_interactive_actions) { ?>
+  <div class="alert alert-info d-print-none mb-3"><i class="fa fa-info-circle"></i> Belum ada form AM yang diisi untuk <span class="font-weight-bold"><?php echo htmlspecialchars($d['machine_name']); ?></span> pada tanggal <?php echo intval($d['start_day']); ?>-<?php echo intval($d['end_day']); ?> <?php echo $month_names[$d['month']] . ' ' . intval($d['year']); ?>, sehingga checklist di bawah ini kosong. Pilih periode lain atau isi form AM terlebih dahulu.</div>
+  <?php } ?>
   <div id="page-report-body" class="check-sheet">
     <style>
       @page { size: A4 landscape; margin: <?php echo $css_page_margin; ?>; }
@@ -419,7 +422,15 @@ if (!function_exists('get_period_image_src')) {
         <td style="border:none; text-align:right; font-size:6.8px; padding:0;">CR-PR-PR-1203.00 (26 Jan 2026)<br>Halaman : 1/1</td>
       </tr>
       <tr>
-        <td colspan="2" style="border:none; text-align:left; font-size:6.8px; font-style:italic; padding:1px 0 0;">* Dokumen yang sudah terisi penuh diarsip di Produksi selama 3 tahun.</td>
+        <td colspan="2" style="border:none; text-align:left; font-size:6.8px; font-style:italic; padding:1px 0 0;">* Dokumen yang sudah terisi penuh diarsip di Produksi selama 3 tahun.<?php
+          // Satu baris dengan catatan arsip supaya report 16 part tetap muat satu halaman.
+          if (!empty($d['machine_off_notes'])) {
+            $off_items = array();
+            foreach ($d['machine_off_notes'] as $on) {
+              $off_items[] = date('d/m', strtotime($on['date'])) . ' S' . htmlspecialchars($on['shift']) . ' - ' . htmlspecialchars($on['note']) . ' (' . htmlspecialchars($on['user_create']) . ')';
+            }
+            echo ' &nbsp;|&nbsp; <span style="font-style:normal;"><b>Diisi di luar jam shift:</b> ' . implode('; ', $off_items) . '</span>';
+          } ?></td>
       </tr>
     </table>
     <?php if (!empty($d['deactivation_records'])) { ?>

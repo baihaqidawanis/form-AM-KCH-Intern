@@ -31,7 +31,7 @@ class ACL
 	/**
 	 * Array of user roles (role_id) and page access, sesuai matrix akses URS
 	 * (Tabel 4 — Administrator, Manager, Supervisor, Staff/Operator).
-	 * Key = role_id: 1=Administrator, 2=Manager, 3=Supervisor, 4=Staff, 5=Operator.
+	 * Key = role_id: 1=Administrator, 2=Manager, 3=Supervisor, 4=Staff, 5=Operator, 6=QA.
 	 * Value "*" = akses semua halaman & aksi untuk role tsb.
 	 * Value array asosiatif per halaman: "*" = semua aksi, atau array aksi spesifik (list/list2/view/add/edit/...).
 	 * Halaman yang tidak didaftarkan untuk suatu role otomatis FORBIDDEN (default-deny).
@@ -129,6 +129,32 @@ class ACL
 			'storage_tank_tetrapak' => array('list', 'list2', 'view', 'add', 'edit_data', 'daily_report', 'period_report', 'sign_period', 'cancel_period_signature', 'on_process_options'),
 			'mixing_tank' => array('list', 'list2', 'view', 'add', 'edit_data', 'daily_report', 'period_report', 'sign_period', 'cancel_period_signature', 'on_process_options'),
 			'users' => array('export_specimen'),
+		),
+
+		// 6 = QA: hanya melihat/export report AM dan Audit Trail (read-only)
+		6 => array(
+			'cosmec' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'fbd_jaw_chuan' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'fbd_glatt' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'supermixer' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'granulator' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'storage_tank' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'storage_tank_tetrapak' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'mixing_tank' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'sig' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'joeya' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'illapak_1_2' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'illapak_3_12' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'unifill_b' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'jihcheng' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'jinsung_1_4' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'jinsung_5' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'chimei' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'temach' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'best_pack' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'check_weigher' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'conveyor_sig' => array('list', 'list2', 'view', 'daily_report', 'period_report'),
+			'audit_log' => array('list', 'view'),
 		),
 	);
 

@@ -103,7 +103,7 @@ class Audit_logController extends SecureController{
 			$db->where($filters[$fieldname], $fieldvalue);
 		}
 		$tc = $db->withTotalCount();
-		$records = $db->get($tablename, $pagination, $fields);
+		$records = array_map(array($this, 'redactForViewer'), $db->get($tablename, $pagination, $fields) ?: array());
 		$records_count = count($records);
 		$total_records = intval($tc->totalCount);
 		$page_limit = $pagination[1];
@@ -125,6 +125,29 @@ class Audit_logController extends SecureController{
 		$this->view->report_paper_size = "A4";
 		$this->view->report_orientation = "portrait";
 		$this->render_view("audit_log/list.php", $data); //render the full page
+	}
+	/**
+	 * Log menyimpan data request mentah, termasuk hash password saat akun dibuat/diubah.
+	 * Selain Administrator, nilai rahasia itu tidak ikut ditampilkan maupun diekspor.
+	 */
+	private function redactForViewer($record){
+		if(intval(get_active_user('user_role_id')) === 1){ return $record; }
+		if(isset($record['SQLQuery']) && preg_match('/password|reset_key/i', $record['SQLQuery'])){
+			$record['SQLQuery'] = '[disembunyikan: memuat data rahasia akun]';
+		}
+		if(isset($record['RequestData']) && preg_match('/password|reset_key/i', $record['RequestData'])){
+			$request_data = json_decode($record['RequestData'], true);
+			if(is_array($request_data)){
+				array_walk_recursive($request_data, function(&$value, $key){
+					if(preg_match('/password|reset_key/i', (string)$key)){ $value = '[disembunyikan]'; }
+				});
+				$record['RequestData'] = json_encode($request_data);
+			}
+			else{
+				$record['RequestData'] = '[disembunyikan: memuat data rahasia akun]';
+			}
+		}
+		return $record;
 	}
 	/**
      * View record detail 
@@ -159,6 +182,7 @@ class Audit_logController extends SecureController{
 		}
 		$record = $db->getOne($tablename, $fields );
 		if($record){
+			$record = $this->redactForViewer($record);
 			$page_title = $this->view->page_title = "View  Audit Log";
 		$this->view->report_filename = date('Y-m-d') . '-' . $page_title;
 		$this->view->report_title = $page_title;

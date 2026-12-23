@@ -69,7 +69,7 @@ class RegistrationTest extends TestCase
         $anon = new ApiClient();
         // NIK boleh campur huruf+angka (format pabrik: 1-3 huruf prefix + 7-8 digit),
         // yang TETAP ditolak itu karakter non-alfanumerik (mis. tanda baca) atau
-        // yang lebih dari 11 karakter.
+        // yang lebih dari 30 karakter.
         $username = 'AB-' . substr((string) time(), -7);
 
         $resp = $anon->postWithCsrfFrom('index/register', 'index/register', array(
@@ -87,6 +87,74 @@ class RegistrationTest extends TestCase
         $body = (string) $resp->getBody();
         $this->assertStringContainsString('NIK', $body, 'Username dengan karakter non-alfanumerik harusnya ditolak dengan pesan format NIK, bukan sukses register');
 		$this->assertStringNotContainsString('menunggu aktivasi oleh administrator', strtolower($body), 'Registrasi dengan username invalid harusnya GAGAL, bukan sukses insert row');
+    }
+
+    public static function nikLengthProvider(): array
+    {
+        return array(
+            '11 karakter (format lama)' => array(str_repeat('1', 11), true),
+            '15 karakter' => array('K' . str_repeat('2', 14), true),
+            '20 karakter' => array(str_repeat('A1', 10), true),
+            '30 karakter (batas maksimal)' => array(str_repeat('9', 30), true),
+            '31 karakter (lewat batas)' => array(str_repeat('9', 31), false),
+            'ada tanda hubung' => array('AB-1234567', false),
+            'ada spasi' => array('AB 1234567', false),
+            'kosong' => array('', false),
+        );
+    }
+
+    /** @dataProvider nikLengthProvider */
+    public function test_validasi_panjang_nik_sampai_30_karakter(string $username, bool $expected): void
+    {
+        require_once __DIR__ . '/../../helpers/Functions.php';
+        $this->assertSame($expected, is_valid_nik_username($username));
+    }
+
+    public function test_registrasi_nik_15_digit_diterima(): void
+    {
+        $anon = new ApiClient();
+        $username = 'K' . str_pad((string) random_int(0, 99999999999999), 14, '0', STR_PAD_LEFT);
+
+        $resp = $anon->postWithCsrfFrom('index/register', 'index/register', array(
+            'nama' => 'Test PHPUnit NIK 15 digit',
+            'email' => strtolower($username) . '@example.test',
+            'username' => $username,
+            'area' => 'Filling',
+            'mesin' => 'SIG',
+            'password' => 'TestPU@1',
+            'confirm_password' => 'TestPU@1',
+            'user_role_id' => '5',
+            'pict' => 'uploads/photos/dummy.png',
+        ));
+        $body = (string) $resp->getBody();
+        $this->assertStringContainsString('menunggu aktivasi oleh administrator', strtolower($body), 'NIK 15 karakter harusnya diterima setelah batas dinaikkan ke 30');
+
+        $admin = (new ApiClient())->loginAs('administrator');
+        $list = (string) $admin->get('users?search=' . urlencode($username))->getBody();
+        if (preg_match('#/users/view/(\d+)#', $list, $m)) {
+            $admin->deleteWithCsrf('users/view/' . $m[1], 'users/delete/' . $m[1]);
+        }
+    }
+
+    public function test_registrasi_nik_31_karakter_ditolak(): void
+    {
+        $anon = new ApiClient();
+        $username = str_pad((string) random_int(0, 999999999), 31, '7', STR_PAD_LEFT);
+
+        $resp = $anon->postWithCsrfFrom('index/register', 'index/register', array(
+            'nama' => 'Test PHPUnit NIK 31 karakter',
+            'email' => $username . '@example.test',
+            'username' => $username,
+            'area' => 'Filling',
+            'mesin' => 'SIG',
+            'password' => 'TestPU@1',
+            'confirm_password' => 'TestPU@1',
+            'user_role_id' => '5',
+            'pict' => 'uploads/photos/dummy.png',
+        ));
+        $body = (string) $resp->getBody();
+        $this->assertStringContainsString('maksimal 30 karakter', $body);
+        $this->assertStringNotContainsString('menunggu aktivasi oleh administrator', strtolower($body));
     }
 
     private function randomNikUsername(): string

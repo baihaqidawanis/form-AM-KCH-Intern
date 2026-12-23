@@ -13,6 +13,10 @@
 		'samesite' => 'Lax',
 		'secure'   => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
 	));
+	// Nama cookie khusus per folder instalasi. Dengan nama bawaan PHPSESSID, semua
+	// aplikasi PHP di host yang sama (mis. form-am dan form-am-v2) memakai satu sesi:
+	// logout di aplikasi lain ikut menghapus token halaman login yang sedang terbuka.
+	session_name('FORMAM_' . substr(hash('sha256', strtolower(str_replace('\\', '/', __DIR__))), 0, 12));
 	session_start(); // Start or Resume Session
 
 	require('config.php');

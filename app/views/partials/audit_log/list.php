@@ -195,7 +195,7 @@ $action_options = array('add', 'edit', 'edit_data', 'delete');
                                                 <td class="td-Time font-monospace-apple text-muted"><?php echo $time_val; ?></td>
                                                 <td class="td-IP font-monospace-apple"><span class="badge badge-light border"><?php echo $ip_val; ?></span></td>
                                                 <td class="td-Name font-weight-medium">
-											<?php if ($audit_user_id !== '') { ?>
+											<?php if ($audit_user_id !== '' && ACL::is_allowed('users/view')) { ?>
                                                     <a size="sm" class="audit-user-link page-modal" href="<?php print_link("masterdetail/index/audit_log/users/nama/" . urlencode($data['UserID'])) ?>">
                                                         <span class="audit-user-icon"><i class="fa fa-user"></i></span> <?php echo $name_val; ?>
                                                     </a>

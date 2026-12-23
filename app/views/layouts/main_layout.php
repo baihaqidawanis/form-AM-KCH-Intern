@@ -280,10 +280,24 @@
 						$form.prev('.alert.alert-info').remove();
 						var selectedShift = $form.find('[name="shift"]').first().val();
 						var $context = $('<div class="alert alert-info mb-3"></div>');
-						$context.append($('<strong></strong>').text('Shift ' + selectedShift + ' - Unit: ' + (preselectedMachineName || preselectedMachineId)));
+						$context.append($('<strong></strong>').text((selectedShift ? 'Shift ' + selectedShift + ' - ' : '') + 'Unit: ' + (preselectedMachineName || preselectedMachineId)));
 						$context.append(' - kombinasi telah diperiksa. ');
 						$context.append($('<a class="btn btn-sm btn-outline-primary ml-2"></a>').attr('href', window.location.pathname).text('Ganti Shift / Mesin'));
 						$form.prepend($context);
+					}
+					var offSchedule = <?php echo !empty($this->off_schedule) ? json_encode($this->off_schedule, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) : 'null'; ?>;
+					if (isAddForm && offSchedule) {
+						var $off = $('<div id="am-off-schedule" class="alert alert-warning mb-3"></div>');
+						$off.append($('<strong></strong>').text('Pengisian di luar jam Shift ' + offSchedule.shift + ' (' + offSchedule.window + ')'));
+						$off.append($('<div class="small mb-2"></div>').text('Form tetap dapat disimpan dan akan diberi tanda. Jika belum diisi karena mesin OFF, tandai di bawah ini.'));
+						var $offCheck = $('<input type="checkbox" class="custom-control-input" id="am-machine-off" name="machine_off" value="1">').prop('checked', !!offSchedule.checked);
+						$off.append($('<div class="custom-control custom-checkbox"></div>').append($offCheck).append('<label class="custom-control-label" for="am-machine-off">Mesin OFF pada jam shift ini</label>'));
+						var $offReason = $('<input type="text" class="form-control form-control-sm mt-2" name="machine_off_reason" maxlength="200" aria-label="Keterangan mesin OFF" placeholder="Keterangan (opsional), misal: tidak ada produksi">').val(offSchedule.reason || '');
+						$off.append($offReason);
+						var syncOff = function(){ var on = $offCheck.prop('checked'); $offReason.toggle(on).prop('disabled', !on); };
+						$offCheck.on('change', syncOff); syncOff();
+						var $offAnchor = $form.children('.alert-info').first();
+						if ($offAnchor.length) { $offAnchor.after($off); } else { $form.prepend($off); }
 					}
 					var endpoint = action.replace(/\/(add|edit_data)(?:\/[^?]*)?(?:\?.*)?$/i, '/on_process_options');
 					var statusRequest = null;

@@ -3,6 +3,7 @@
 class Storage_tank_tetrapakController extends BaseMachineController
 {
 	protected $machineKey = 'storage_tank_tetrapak';
+	protected $fillUnitsInSequence = true;
 	protected $displayName = 'Storage Tank Tetrapak';
 	protected $parts = array(
 

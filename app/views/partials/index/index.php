@@ -562,3 +562,48 @@ $comp_model = new SharedController;
         }
     })();
 </script>
+<script nonce="<?php echo SecurityHeaders::nonce(); ?>">
+    // Jaga token form tetap cocok dengan sesi server saat halaman login dibiarkan
+    // terbuka lama, dipulihkan dari tab lama, atau sesi berganti di tab lain.
+    (function () {
+        var form = document.forms['loginForm'];
+        if (!form || !window.fetch || !window.DOMParser) { return; }
+        var MAX_AGE = 60 * 1000;
+        var loginUrl = <?php echo json_encode(SITE_ADDR, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+        var freshAt = Date.now();
+        var pending = null;
+
+        function refreshToken() {
+            if (pending) { return pending; }
+            pending = fetch(loginUrl, { credentials: 'same-origin', cache: 'no-store' })
+                .then(function (response) { return response.text(); })
+                .then(function (html) {
+                    var next = new DOMParser().parseFromString(html, 'text/html').querySelector('form[name="loginForm"] input[name="csrf_token"]');
+                    // Tidak ada form login berarti akun sudah masuk lewat tab lain.
+                    if (!next) { window.location.replace(loginUrl); return false; }
+                    form.querySelectorAll('input[name="csrf_token"]').forEach(function (input) { input.value = next.value; });
+                    freshAt = Date.now();
+                    return true;
+                });
+            pending.then(function () { pending = null; }, function () { pending = null; });
+            return pending;
+        }
+        function isStale() { return Date.now() - freshAt > MAX_AGE; }
+        function refreshIfStale() {
+            if (document.visibilityState === 'visible' && isStale()) { refreshToken().catch(function () { }); }
+        }
+
+        document.addEventListener('visibilitychange', refreshIfStale);
+        window.addEventListener('focus', refreshIfStale);
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) { refreshToken().catch(function () { }); }
+        });
+        form.addEventListener('submit', function (event) {
+            if (!isStale() || !form.checkValidity()) { return; }
+            event.preventDefault();
+            var send = function () { HTMLFormElement.prototype.submit.call(form); };
+            // Bila gagal diperbarui, tetap kirim: server yang memutuskan token sah atau tidak.
+            refreshToken().then(function (ready) { if (ready) { send(); } }, send);
+        });
+    })();
+</script>

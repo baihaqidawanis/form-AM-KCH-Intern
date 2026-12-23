@@ -413,6 +413,25 @@ class CheckSheetSpreadsheetExporter
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT, 'vertical' => Alignment::VERTICAL_CENTER]]);
         $row++;
 
+        if (!empty($d['machine_off_notes'])) {
+            $notes = ['Catatan Mesin OFF (pengisian di luar jam shift):'];
+            foreach ($d['machine_off_notes'] as $record) {
+                $notes[] = '- ' . date('d/m/Y', strtotime($record['date'])) . ' Shift ' . $record['shift']
+                    . ' - ' . $record['note'] . ' - Oleh: ' . $record['user_create'];
+            }
+            $noteRange = 'A' . $row . ':' . $lastCol . $row;
+            $sheet->setCellValue('A' . $row, implode(PHP_EOL, $notes));
+            $sheet->getRowDimension($row)->setRowHeight(max(24, 11 * count($notes)));
+            self::applyStyle($sheet, $noteRange, [
+                'font' => ['bold' => false, 'size' => 7],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT,
+                    'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
+                'borders' => self::thinBorders(),
+            ]);
+            $sheet->mergeCells($noteRange);
+            $row++;
+        }
+
         // Deactivation notes use data already prepared for the PDF report.
         if (!empty($d['deactivation_records'])) {
             $notes = ['Catatan Deaktivasi Mesin pada Periode Ini:'];

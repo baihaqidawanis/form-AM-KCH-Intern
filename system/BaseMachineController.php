@@ -27,6 +27,8 @@ abstract class BaseMachineController extends SecureController
 	 * @var array
 	 */
 	protected $extraFields = array();
+	/** TRUE: setelah simpan kembali ke pemilih unit yang hanya memuat unit belum terisi. */
+	protected $fillUnitsInSequence = false;
 	private $hasRetriedTransientRead = false;
 
 	private $snapshotSchema = null;
@@ -79,6 +81,25 @@ abstract class BaseMachineController extends SecureController
 		$shifts = array_values(array_unique($shifts));
 		sort($shifts, SORT_NUMERIC);
 		return $shifts;
+	}
+
+	/** Unit aktif yang belum diisi pada tanggal operasional berjalan, beserta progresnya. */
+	private function unfilledUnits(array $units, $shift)
+	{
+		$date = $this->operationalDate();
+		$filled = $this->GetModel()->rawQuery(
+			'SELECT DISTINCT mesin FROM ' . $this->sqlTable() . " WHERE operational_date = ? AND COALESCE(NULLIF(shift, ''), '1') = ?",
+			array($date, (string)$shift)
+		) ?: array();
+		$filled = array_map('intval', array_column($filled, 'mesin'));
+		$remaining = array(); $done = 0; $active = 0;
+		foreach ($units as $unit) {
+			$is_filled = in_array(intval($unit['id']), $filled, true);
+			if (!$is_filled && $this->isUnitDeactivated(intval($unit['id']), $date)) { continue; }
+			$active++;
+			if ($is_filled) { $done++; } else { $remaining[] = $unit; }
+		}
+		return array('units' => $remaining, 'done' => $done, 'total' => $active);
 	}
 
 	/** Unit fisik yang sah untuk modul ini. NULL berarti migrasi mapping belum tersedia. */
@@ -140,6 +161,12 @@ abstract class BaseMachineController extends SecureController
 			}
 		}
 
+		$progress = null;
+		if ($this->fillUnitsInSequence) {
+			$progress = $this->unfilledUnits($units, $shift);
+			$units = $progress['units'];
+		}
+
 		$this->view->page_title = 'Pilih Pemeriksaan AM ' . $this->displayName;
 		$this->render_view('machine_add_preflight.php', array(
 			'machine_key' => $this->machineKey,
@@ -151,6 +178,8 @@ abstract class BaseMachineController extends SecureController
 			'selected_machine_id' => $selected_unit ? $mesin_id : 0,
 			'single_unit' => $single_unit,
 			'duplicate' => $duplicate,
+			'progress' => $progress,
+			'saved_id' => max(0, intval($this->request->saved ?? 0)),
 			'operational_date' => $this->operationalDate(),
 		));
 		return true;
@@ -545,7 +574,7 @@ abstract class BaseMachineController extends SecureController
 	{
 		$table = $this->machineKey; $sql = $this->sqlTable(); $idcol = $this->idColumn();
 		$request = $this->request; $db = $this->GetModel();
-		$fields = array("$sql.$idcol", "$sql.mesin", "$sql.operational_date", 'mesin.nama_mesin AS nm_mesin', "$sql.created_at", "$sql.user_create", "$sql.user_approve", "$sql.approval", "$sql.tanggal_perubahan", "$sql.user_perubah", "$sql.updated_at");
+		$fields = array("$sql.$idcol", "$sql.mesin", "$sql.operational_date", 'mesin.nama_mesin AS nm_mesin', "$sql.created_at", "$sql.user_create", "$sql.user_approve", "$sql.approval", "$sql.tanggal_perubahan", "$sql.user_perubah", "$sql.updated_at", "$sql.kendala");
 		$has_shift_history = $this->machineHasShiftHistory();
 		$fields[] = "$sql.shift";
 		foreach ($this->historicalPartFields() as $part) { $fields[] = "$sql.$part"; }
@@ -591,8 +620,8 @@ abstract class BaseMachineController extends SecureController
 		// Begitu sebuah mesin memakai shift, overview harus menjadi satu report
 		// harian seperti Illapak, bukan tiga form yang terpisah.
 		$data->uses_shift = $has_shift_history;
-		// Manager hanya review/approval; sembunyikan tombol Add New di semua overview mesin.
-		if (intval(get_active_user('user_role_id')) === 2) { $this->view->show_header = false; }
+		// Manager dan QA hanya melihat/review; sembunyikan tombol Add New di semua overview mesin.
+		if (in_array(intval(get_active_user('user_role_id')), array(2, 6), true)) { $this->view->show_header = false; }
 		return $this->render_view($data->uses_shift ? 'machine_shift_list.php' : "$table/list2.php", $data);
 	}
 
@@ -955,6 +984,10 @@ abstract class BaseMachineController extends SecureController
 			$modeldata['operational_date'] = $this->operationalDate($modeldata['created_at']);
 			$modeldata['user_create'] = USER_NAME;
 			$modeldata['created_by_user_id'] = intval(USER_ID);
+			// Catatan hanya berlaku untuk pengisian di luar jam shift; waktu server yang menentukan.
+			if (!empty($formdata['machine_off']) && ShiftWindow::isOutside($formdata['shift'] ?? '1', $modeldata['created_at'], $modeldata['operational_date'])) {
+				$modeldata['kendala'] = ShiftWindow::composeOffNote($formdata['machine_off_reason'] ?? '');
+			}
 			// Auto-approve kalau gak ada part yang NOK -- OK semua ATAU campuran
 			// OK/"Tidak Dilakukan" (N/A) tetap auto-approve, cuma NOK yang bikin
 			// masuk antrian review manual.
@@ -996,7 +1029,7 @@ abstract class BaseMachineController extends SecureController
 					$this->write_to_log('add', 'true'); $this->set_flash_msg("Berhasil tambah AM {$this->displayName}", 'success');
 					// Sync every NOK Red/White Tag to RTWT Mesin (fail-safe, non-blocking).
 					$this->syncRedTagToRtwt($formdata, $parts_for_add, $modeldata, $rec_id);
-					return $this->redirect($table . '/view/' . $rec_id);
+					return $this->redirect($this->fillUnitsInSequence ? $table . '/add?saved=' . intval($rec_id) : $table . '/view/' . $rec_id);
 				} catch (Throwable $e) {
 					$this->cleanupNewPhotos();
 					$this->rollbackTransactionSafely($db, 'add ' . $this->machineKey);
@@ -1076,6 +1109,13 @@ abstract class BaseMachineController extends SecureController
 			$flags = OperationalCalendar::flags($today, $today, $calendarRow ? array($calendarRow) : array());
 			$this->view->operational_day_flag = $flags[$today] ?? null;
 		} catch (Throwable $e) { $this->view->operational_day_flag = null; }
+		$off_shift = ShiftWindow::normalize($formdata['shift'] ?? ($this->request->shift ?? '1'));
+		$this->view->off_schedule = ShiftWindow::isOutside($off_shift, datetime_now(), $today) ? array(
+			'shift' => $off_shift,
+			'window' => ShiftWindow::label($off_shift, $today),
+			'checked' => !empty($formdata['machine_off']),
+			'reason' => is_string($formdata['machine_off_reason'] ?? null) ? $formdata['machine_off_reason'] : '',
+		) : null;
 		$this->view->page_title = "Add New AM {$this->displayName}";
 		return $this->render_view("$table/add.php", array('parts' => $this->partsForAdd(), 'deactivated_units' => $deactive_map, 'signed_units' => $signed_units));
 	}
@@ -1084,7 +1124,7 @@ abstract class BaseMachineController extends SecureController
 	{
 		$table = $this->machineKey; $sql = $this->sqlTable(); $idcol = $this->idColumn();
 		$db = $this->GetModel(); $this->rec_id = $rec_id;
-		$fields = array_merge(array("$sql.$idcol", "$sql.mesin", 'mesin.nama_mesin AS nm_mesin', "$sql.created_at", "$sql.user_create", "$sql.created_by_user_id", "$sql.user_approve", "$sql.approval", "$sql.tanggal_perubahan", "$sql.user_perubah", "$sql.updated_at", "$sql.perubahan"), array_map(function ($p) use ($sql) { return "$sql.$p"; }, array_merge($this->historicalPartFields(), $this->extraFields)));
+		$fields = array_merge(array("$sql.$idcol", "$sql.mesin", 'mesin.nama_mesin AS nm_mesin', "$sql.created_at", "$sql.user_create", "$sql.created_by_user_id", "$sql.user_approve", "$sql.approval", "$sql.tanggal_perubahan", "$sql.user_perubah", "$sql.updated_at", "$sql.perubahan", "$sql.kendala"), array_map(function ($p) use ($sql) { return "$sql.$p"; }, array_merge($this->historicalPartFields(), $this->extraFields)));
 		try {
 		if ($value) { $db->where($rec_id, urldecode($value)); } else { $db->where("$sql.$idcol", urldecode($rec_id)); }
 		$record = $db->join('mesin', "$sql.mesin = mesin.id", 'LEFT')->getOne($sql, $fields);
@@ -1122,8 +1162,13 @@ abstract class BaseMachineController extends SecureController
 		// assignment keyed di bawah selalu menyisakan kondisi terakhir sebagai current truth.
 		$rows = $db->where('mesin', $mesin)->where('operational_date', $start, '>=')->where('operational_date', $end, '<=')->orderBy('operational_date', 'ASC')->orderBy('COALESCE(updated_at, created_at)', 'ASC')->get($sql);
 		$machine = $db->where('id', $mesin)->getOne('mesin', array('nama_mesin'));
-		$checks = array(); $all_approved = !empty($rows);
+		$checks = array(); $all_approved = !empty($rows); $machine_off_notes = array();
 		foreach ($rows as $row) {
+			$off_note = ShiftWindow::offNote($row);
+			if ($off_note !== '') {
+				$machine_off_notes[] = array('date' => $row['operational_date'], 'shift' => ShiftWindow::normalize($row['shift'] ?? '1'),
+					'created_at' => $row['created_at'] ?? null, 'user_create' => $row['user_create'] ?? '-', 'note' => $off_note);
+			}
 			if (($row['approval'] ?? null) !== 'Approved') { $all_approved = false; }
 			$day = intval((new DateTime($row['operational_date']))->format('j'));
 			foreach ($this->partsForRecord($row['operational_date'], $row['created_at'] ?? null, $row[$idcol] ?? null) as $field => $label) {
@@ -1266,6 +1311,8 @@ abstract class BaseMachineController extends SecureController
 			'deactivated_days' => $deactivated_days,
 			'holiday_days' => $holiday_days,
 			'deactivation_records' => $deactivation_rows,
+			'machine_off_notes' => $machine_off_notes,
+			'is_empty' => empty($rows),
 			'daily_paraf' => $daily_paraf,
 			'doc_hash' => $doc_hash,
 			'period_signature' => $signature,
@@ -1672,13 +1719,17 @@ abstract class BaseMachineController extends SecureController
 					$checks[$field][$day][$shift_key] = $row[$field];
 				}
 			}
-			$document_rows[] = array(
+			$document_row = array(
 				'form_id' => $form_id, 'operational_date' => $row['operational_date'], 'shift' => $row['shift'] ?? null,
 				'created_at' => $row['created_at'] ?? null, 'user_create' => $row['user_create'] ?? null,
 				'approval' => $row['approval'] ?? null, 'user_approve' => $row['user_approve'] ?? null,
 				'approval_at' => $row['tanggal_perubahan'] ?? null, 'updated_at' => $row['updated_at'] ?? null,
 				'user_update' => $row['user_perubah'] ?? null, 'parts' => $canonical_parts,
 			);
+			// Ikut diikat TTD karena tampil di report; hanya bila ada, agar hash lama tetap sah.
+			$off_note = ShiftWindow::offNote($row);
+			if ($off_note !== '') { $document_row['machine_off_note'] = $off_note; }
+			$document_rows[] = $document_row;
 		}
 		$deactivations = $db->rawQuery('SELECT started_at, ended_at, reason, notes, action_by_username, reactivated_by_username FROM riwayat_status_mesin WHERE mesin_id = ? AND started_at <= ? AND (ended_at IS NULL OR ended_at >= ?) ORDER BY started_at ASC', array($mesin, $end . ' 23:59:59', $start . ' 00:00:00'));
 		$document_payload = array('records' => $document_rows, 'deactivations' => $deactivations);
