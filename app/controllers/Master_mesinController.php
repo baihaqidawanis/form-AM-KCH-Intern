@@ -10,9 +10,8 @@ class Master_mesinController extends SecureController
 	private function machine_area($name)
 	{
 		$label = strtolower(trim((string)$name));
-		if (preg_match('/^(chimei|temach|check weigher|conveyor sig|best pack|kemas best pack|cartoning|pack|wrapping)/i', $label)) { return 'Wrapping dan Pack Cartoning'; }
+		if (preg_match('/^(chimei|temach|check weigher|conveyor sig|best pack|kemas best pack|cartoning|pack|wrapping|jihcheng|jinsung)/i', $label)) { return 'Packaging'; }
 		if (preg_match('/^(cosmec|fbd jaw chuan|fbd glatt|supermixer|granulator|storage tank|st liq|mixing tank|mt )/i', $label)) { return 'Compounding'; }
-		if (preg_match('/^(jihcheng|jinsung)/i', $label)) { return 'Kemas'; }
 		if (preg_match('/^(joeya|sig|ilapak|illapak|unifill)/i', $label)) { return 'Filling'; }
 		return '';
 	}
@@ -25,7 +24,7 @@ class Master_mesinController extends SecureController
 		}
 		$request = $this->request;
 		$search = trim((string)($request->search ?? ''));
-		$area = trim((string)($request->area ?? ''));
+		$area = ACL::display_area($request->area ?? '');
 		$db = $this->GetModel();
 		$params = array();
 		$name_condition = '';

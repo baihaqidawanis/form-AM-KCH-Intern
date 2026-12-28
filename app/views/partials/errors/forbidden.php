@@ -8,7 +8,7 @@
 					<?php
 					$forbidden_area = '';
 					if (user_login_status() && in_array(intval(get_active_user('user_role_id')), array(4, 5), true)) {
-						$forbidden_area = trim((string) get_active_user('area'));
+						$forbidden_area = ACL::display_area(get_active_user('area'));
 					}
 					?>
 					<?php if ($forbidden_area !== '' && strtolower($forbidden_area) !== 'semua area') { ?>

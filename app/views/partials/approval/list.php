@@ -225,24 +225,49 @@ $approval_badge = function ($machine_key) use ($pending_counts) {
                     </div>
 
                     <div class="approval-area-banner">
-                        <i class="fa fa-archive mr-2"></i> Kemas
+                        <i class="fa fa-archive mr-2"></i> Packaging
                     </div>
                     <div class="card mb-4">
                         <div class="card-header p-0 pt-2 px-2">
                             <ul class="nav  nav-tabs   ">
                                 <li class="nav-item">
                                     <a class="nav-link active" data-toggle="tab" href="#TabPage-3-Page1" role="tab" aria-selected="true">
+                                        Best Pack<?php echo $approval_badge('best_pack'); ?>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link " data-toggle="tab" href="#TabPage-3-Page2" role="tab" aria-selected="false">
+                                        Check Weigher<?php echo $approval_badge('check_weigher'); ?>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link " data-toggle="tab" href="#TabPage-3-Page3" role="tab" aria-selected="false">
+                                        Chimei<?php echo $approval_badge('chimei'); ?>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link " data-toggle="tab" href="#TabPage-3-Page4" role="tab" aria-selected="false">
+                                        Conveyor SIG<?php echo $approval_badge('conveyor_sig'); ?>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link " data-toggle="tab" href="#TabPage-3-Page5" role="tab" aria-selected="false">
                                         Jihcheng<?php echo $approval_badge('jihcheng'); ?>
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link " data-toggle="tab" href="#TabPage-3-Page2" role="tab" aria-selected="true">
+                                    <a class="nav-link " data-toggle="tab" href="#TabPage-3-Page6" role="tab" aria-selected="false">
                                         Jinsung 1 - 4<?php echo $approval_badge('jinsung_1_4'); ?>
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link " data-toggle="tab" href="#TabPage-3-Page3" role="tab" aria-selected="true">
+                                    <a class="nav-link " data-toggle="tab" href="#TabPage-3-Page7" role="tab" aria-selected="false">
                                         Jinsung 5<?php echo $approval_badge('jinsung_5'); ?>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link " data-toggle="tab" href="#TabPage-3-Page8" role="tab" aria-selected="false">
+                                        Temach<?php echo $approval_badge('temach'); ?>
                                     </a>
                                 </li>
                             </ul>
@@ -252,95 +277,56 @@ $approval_badge = function ($machine_key) use ($pending_counts) {
                                 <div class="tab-pane show active fade" id="TabPage-3-Page1" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("jihcheng/list2?limit_count=10" , array( 'show_header' => false ));
+                                        $this->render_page("best_pack/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane  fade" id="TabPage-3-Page2" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("jinsung_1_4/list2?limit_count=10" , array( 'show_header' => false ));
+                                        $this->render_page("check_weigher/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane  fade" id="TabPage-3-Page3" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
-                                        $this->render_page("jinsung_5/list2?limit_count=10" , array( 'show_header' => false ));
-                                        ?>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="approval-area-banner">
-                        <i class="fa fa-dropbox mr-2"></i> Wrapping & Pack Cartoning
-                    </div>
-                    <div class="card mb-4">
-                        <div class="card-header p-0 pt-2 px-2">
-                            <ul class="nav  nav-tabs   ">
-                                <li class="nav-item">
-                                    <a class="nav-link active" data-toggle="tab" href="#TabPage-4-Page1" role="tab" aria-selected="true">
-                                        Chimei<?php echo $approval_badge('chimei'); ?>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link " data-toggle="tab" href="#TabPage-4-Page2" role="tab" aria-selected="true">
-                                        Temach<?php echo $approval_badge('temach'); ?>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link " data-toggle="tab" href="#TabPage-4-Page3" role="tab" aria-selected="true">
-                                        Best Pack<?php echo $approval_badge('best_pack'); ?>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link " data-toggle="tab" href="#TabPage-4-Page4" role="tab" aria-selected="true">
-                                        Check Weigher<?php echo $approval_badge('check_weigher'); ?>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link " data-toggle="tab" href="#TabPage-4-Page5" role="tab" aria-selected="true">
-                                        Conveyor SIG<?php echo $approval_badge('conveyor_sig'); ?>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                        <div class="card-body">
-                            <div class="tab-content">
-                                <div class="tab-pane show active fade" id="TabPage-4-Page1" role="tabpanel">
-                                    <div class=" ">
-                                        <?php
                                         $this->render_page("chimei/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>
-                                <div class="tab-pane  fade" id="TabPage-4-Page2" role="tabpanel">
-                                    <div class="bg-light reset-grids">
-                                        <?php
-                                        $this->render_page("temach/list2?limit_count=10" , array( 'show_header' => false ));
-                                        ?>
-                                    </div>
-                                </div>
-                                <div class="tab-pane  fade" id="TabPage-4-Page3" role="tabpanel">
-                                    <div class="bg-light reset-grids">
-                                        <?php
-                                        $this->render_page("best_pack/list2?limit_count=10" , array( 'show_header' => false ));
-                                        ?>
-                                    </div>
-                                </div>
-                                <div class="tab-pane  fade" id="TabPage-4-Page4" role="tabpanel">
-                                    <div class="bg-light reset-grids">
-                                        <?php
-                                        $this->render_page("check_weigher/list2?limit_count=10" , array( 'show_header' => false ));
-                                        ?>
-                                    </div>
-                                </div>
-                                <div class="tab-pane  fade" id="TabPage-4-Page5" role="tabpanel">
+                                <div class="tab-pane  fade" id="TabPage-3-Page4" role="tabpanel">
                                     <div class="bg-light reset-grids">
                                         <?php
                                         $this->render_page("conveyor_sig/list2?limit_count=10" , array( 'show_header' => false ));
+                                        ?>
+                                    </div>
+                                </div>
+                                <div class="tab-pane  fade" id="TabPage-3-Page5" role="tabpanel">
+                                    <div class="bg-light reset-grids">
+                                        <?php
+                                        $this->render_page("jihcheng/list2?limit_count=10" , array( 'show_header' => false ));
+                                        ?>
+                                    </div>
+                                </div>
+                                <div class="tab-pane  fade" id="TabPage-3-Page6" role="tabpanel">
+                                    <div class="bg-light reset-grids">
+                                        <?php
+                                        $this->render_page("jinsung_1_4/list2?limit_count=10" , array( 'show_header' => false ));
+                                        ?>
+                                    </div>
+                                </div>
+                                <div class="tab-pane  fade" id="TabPage-3-Page7" role="tabpanel">
+                                    <div class="bg-light reset-grids">
+                                        <?php
+                                        $this->render_page("jinsung_5/list2?limit_count=10" , array( 'show_header' => false ));
+                                        ?>
+                                    </div>
+                                </div>
+                                <div class="tab-pane  fade" id="TabPage-3-Page8" role="tabpanel">
+                                    <div class="bg-light reset-grids">
+                                        <?php
+                                        $this->render_page("temach/list2?limit_count=10" , array( 'show_header' => false ));
                                         ?>
                                     </div>
                                 </div>

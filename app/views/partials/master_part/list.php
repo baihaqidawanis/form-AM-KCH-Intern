@@ -37,8 +37,7 @@ $selected_label = isset($machine_keys[$selected_machine]) ? $machine_keys[$selec
         $area_columns = array(
           'compounding' => array('label' => 'Compounding', 'color' => '#007A33', 'items' => array()),
           'filling' => array('label' => 'Filling', 'color' => '#5EA832', 'items' => array()),
-          'kemas' => array('label' => 'Kemas', 'color' => '#475569', 'items' => array()),
-          'wrapping dan pack cartoning' => array('label' => 'Wrapping & Pack', 'color' => '#94A3B8', 'items' => array()),
+          'packaging' => array('label' => 'Packaging', 'color' => '#475569', 'items' => array()),
         );
         foreach ($machine_results as $machine) {
           $area_key = strtolower(trim((string)($machine['area'] ?? '')));

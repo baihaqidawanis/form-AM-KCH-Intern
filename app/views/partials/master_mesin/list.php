@@ -17,7 +17,7 @@ $csrf_token = Csrf::$token;
             <div class="card-body p-3">
                 <form method="get" action="<?php print_link('master_mesin'); ?>" class="row align-items-end">
                     <input type="hidden" name="search_submit" value="1">
-                    <div class="col-md-4 mb-2"><label class="font-weight-bold mb-1">Area</label><select name="area" class="custom-select"><option value="">Semua Area</option><?php foreach (array('Compounding', 'Filling', 'Kemas', 'Wrapping dan Pack Cartoning') as $option) { ?><option value="<?php echo $option; ?>" <?php echo $area === $option ? 'selected' : ''; ?>><?php echo $option; ?></option><?php } ?></select></div>
+                    <div class="col-md-4 mb-2"><label class="font-weight-bold mb-1">Area</label><select name="area" class="custom-select"><option value="">Semua Area</option><?php foreach (array('Compounding', 'Filling', 'Packaging') as $option) { ?><option value="<?php echo $option; ?>" <?php echo $area === $option ? 'selected' : ''; ?>><?php echo $option; ?></option><?php } ?></select></div>
                     <div class="col-md-5 mb-2"><label class="font-weight-bold mb-1">Cari mesin atau nomor seri</label><input type="search" name="search" value="<?php echo htmlspecialchars($search); ?>" class="form-control" placeholder="Contoh: SIG 5 atau nomor seri"></div>
                     <div class="col-md-3 mb-2"><button type="submit" class="btn btn-primary btn-block"><i class="fa fa-search mr-1"></i> Search</button></div>
                 </form>

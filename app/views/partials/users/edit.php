@@ -67,13 +67,12 @@ $redirect_to = $this->redirect_to;
                                                 <div class="col-sm-8">
                                                     <div class="">
                                                         <?php
-                                                        $current_area = (string)($data['area'] ?? '');
+                                                        $current_area = ACL::display_area($data['area'] ?? '');
                                                         ?>
                                                         <select id="ctrl-area" required="" name="area" placeholder="Pilih Area ..." class="custom-select">
                                                             <option value="" disabled <?php echo empty($current_area) ? 'selected' : ''; ?>>Pilih Area ...</option>
                                                             <?php foreach (Menu::$area_options as $opt) { 
-                                                                $is_sel = ($current_area === $opt) || (strpos($opt, 'Wrapping') === 0 && strpos($current_area, 'Wrapping') === 0);
-                                                                $sel = $is_sel ? 'selected' : ''; 
+                                                                $sel = ($current_area === $opt) ? 'selected' : ''; 
                                                             ?>
                                                             <option <?php echo $sel; ?> value="<?php echo $opt; ?>"><?php echo $opt; ?></option>
                                                             <?php } ?>

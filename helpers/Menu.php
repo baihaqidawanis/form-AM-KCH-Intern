@@ -99,9 +99,29 @@ class Menu
 
 		array(
 			'path' => '/',
-			'label' => 'Kemas',
+			'label' => 'Packaging',
 			'icon' => '<i class="fa fa-gears "></i>',
 			'submenu' => array(
+				array(
+					'path' => 'best_pack',
+					'label' => 'Best Pack',
+					'icon' => ''
+				),
+				array(
+					'path' => 'check_weigher',
+					'label' => 'Check Weigher',
+					'icon' => ''
+				),
+				array(
+					'path' => 'chimei',
+					'label' => 'Chimei',
+					'icon' => ''
+				),
+				array(
+					'path' => 'conveyor_sig',
+					'label' => 'Conveyor SIG',
+					'icon' => ''
+				),
 				array(
 					'path' => 'jihcheng',
 					'label' => 'Jihcheng',
@@ -117,37 +137,9 @@ class Menu
 					'label' => 'Jinsung 5',
 					'icon' => ''
 				),
-			)
-		),
-
-		array(
-			'path' => '/',
-			'label' => 'Wrapping & Pack Cartoning',
-			'icon' => '<i class="fa fa-gears "></i>',
-			'submenu' => array(
-				array(
-					'path' => 'chimei',
-					'label' => 'Chimei',
-					'icon' => ''
-				),
 				array(
 					'path' => 'temach',
 					'label' => 'Temach',
-					'icon' => ''
-				),
-				array(
-					'path' => 'best_pack',
-					'label' => 'Best Pack',
-					'icon' => ''
-				),
-				array(
-					'path' => 'check_weigher',
-					'label' => 'Check Weigher',
-					'icon' => ''
-				),
-				array(
-					'path' => 'conveyor_sig',
-					'label' => 'Conveyor SIG',
 					'icon' => ''
 				),
 			)
@@ -618,11 +610,9 @@ class Menu
 		),
 	);
 
-	// Area kerja user (users.area) -- sebelumnya text bebas (data jadi gak
-	// konsisten, misal "Filling" vs "filling"), sekarang dropdown biar
-	// standar. Samain sama pengelompokan mesin yang udah ada (sidebar &
-	// halaman Approval): Compounding / Filling / Kemas / Wrapping dan Pack Cartoning.
-	public static $area_options = array('Compounding', 'Filling', 'Kemas', 'Wrapping & Pack Cartoning', 'Semua Area');
+	// Area kerja user (users.area) -- dropdown standar sesuai pengelompokan mesin
+	// (sidebar & halaman Approval): Compounding / Filling / Packaging / Semua Area.
+	public static $area_options = array('Compounding', 'Filling', 'Packaging', 'Semua Area');
 
 	public static $account_status = array(
 		array(

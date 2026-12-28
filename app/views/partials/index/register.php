@@ -37,7 +37,7 @@ $redirect_to = $this->redirect_to;
                                 <label class="small font-weight-bold mb-1" for="ctrl-area">Area Kerja <span class="text-danger">*</span></label>
                                 <select required id="ctrl-area" name="area" class="custom-select">
                                     <option value="" disabled selected>Pilih area penugasan ...</option>
-                                    <?php foreach (array('Compounding', 'Filling', 'Kemas', 'Wrapping dan Pack Cartoning', 'Semua Area') as $area_option) {
+                                    <?php foreach (Menu::$area_options as $area_option) {
                                         $selected = $this->set_field_selected('area', $area_option, "");
                                     ?>
                                         <option <?php echo $selected; ?> value="<?php echo $area_option; ?>"><?php echo $area_option; ?></option>

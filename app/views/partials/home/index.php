@@ -30,22 +30,16 @@ $home_areas = array(
         ),
     ),
     array(
-        'label' => 'Kemas',
+        'label' => 'Packaging',
         'color' => '#475569',
-        'machines' => array(
-            array('path' => 'jihcheng', 'label' => 'Jihcheng'),
-            array('path' => 'jinsung_1_4', 'label' => 'Jinsung 1 - 4'),
-            array('path' => 'jinsung_5', 'label' => 'Jinsung 5'),
-        ),
-    ),
-    array(
-        'label' => 'Wrapping & Pack',
-        'color' => '#94A3B8',
         'machines' => array(
             array('path' => 'best_pack', 'label' => 'Best Pack'),
             array('path' => 'check_weigher', 'label' => 'Check Weigher'),
             array('path' => 'chimei', 'label' => 'Chimei'),
             array('path' => 'conveyor_sig', 'label' => 'Conveyor SIG'),
+            array('path' => 'jihcheng', 'label' => 'Jihcheng'),
+            array('path' => 'jinsung_1_4', 'label' => 'Jinsung 1 - 4'),
+            array('path' => 'jinsung_5', 'label' => 'Jinsung 5'),
             array('path' => 'temach', 'label' => 'Temach'),
         ),
     ),
@@ -57,7 +51,7 @@ $home_areas = array(
  * supaya mesin yang tidak diizinkan tidak ikut di-query.
  */
 $home_role = intval(get_active_user('user_role_id'));
-$home_user_area = trim((string) get_active_user('area'));
+$home_user_area = ACL::display_area(get_active_user('area'));
 $home_restricted = in_array($home_role, array(4, 5), true)
     && strtolower(preg_replace('/\s+/', ' ', $home_user_area)) !== 'semua area';
 
@@ -169,7 +163,7 @@ try {
 }
 .am-home-columns {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 28px;
     align-items: start;
 }
@@ -299,7 +293,7 @@ try {
             </div>
         </div>
 
-        <?php $home_layout_suffix = ($home_area_count > 0 && $home_area_count < 4) ? ' am-home-sheet--areas-' . $home_area_count : ''; ?>
+        <?php $home_layout_suffix = ($home_area_count > 0 && $home_area_count < 3) ? ' am-home-sheet--areas-' . $home_area_count : ''; ?>
         <div class="am-home-sheet<?php echo $home_layout_suffix; ?>">
             <?php if ($home_area_count === 0) { ?>
                 <p class="am-home-empty">Belum ada mesin yang terhubung dengan area penugasan akun Anda. Hubungi administrator untuk memperbarui area akun.</p>

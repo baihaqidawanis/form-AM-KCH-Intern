@@ -22,14 +22,14 @@ class AmMachineCatalog
 			array('key' => 'illapak_1_2', 'label' => 'Ilapak 1 - 2', 'area' => 'Filling'),
 			array('key' => 'illapak_3_12', 'label' => 'Ilapak 3 - 12', 'area' => 'Filling'),
 			array('key' => 'unifill_b', 'label' => 'Unifill', 'area' => 'Filling'),
-			array('key' => 'jihcheng', 'label' => 'Jihcheng', 'area' => 'Kemas'),
-			array('key' => 'jinsung_1_4', 'label' => 'Jinsung 1 - 4', 'area' => 'Kemas'),
-			array('key' => 'jinsung_5', 'label' => 'Jinsung 5', 'area' => 'Kemas'),
-			array('key' => 'chimei', 'label' => 'Chimei', 'area' => 'Wrapping & Pack Cartoning'),
-			array('key' => 'temach', 'label' => 'Temach', 'area' => 'Wrapping & Pack Cartoning'),
-			array('key' => 'best_pack', 'label' => 'Best Pack', 'area' => 'Wrapping & Pack Cartoning'),
-			array('key' => 'check_weigher', 'label' => 'Check Weigher', 'area' => 'Wrapping & Pack Cartoning'),
-			array('key' => 'conveyor_sig', 'label' => 'Conveyor SIG', 'area' => 'Wrapping & Pack Cartoning'),
+			array('key' => 'best_pack', 'label' => 'Best Pack', 'area' => 'Packaging'),
+			array('key' => 'check_weigher', 'label' => 'Check Weigher', 'area' => 'Packaging'),
+			array('key' => 'chimei', 'label' => 'Chimei', 'area' => 'Packaging'),
+			array('key' => 'conveyor_sig', 'label' => 'Conveyor SIG', 'area' => 'Packaging'),
+			array('key' => 'jihcheng', 'label' => 'Jihcheng', 'area' => 'Packaging'),
+			array('key' => 'jinsung_1_4', 'label' => 'Jinsung 1 - 4', 'area' => 'Packaging'),
+			array('key' => 'jinsung_5', 'label' => 'Jinsung 5', 'area' => 'Packaging'),
+			array('key' => 'temach', 'label' => 'Temach', 'area' => 'Packaging'),
 		);
 	}
 

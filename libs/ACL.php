@@ -20,11 +20,9 @@ class ACL
 		'filling' => array(
 			'sig', 'joeya', 'illapak_1_2', 'illapak_3_12', 'unifill_b'
 		),
-		'kemas' => array(
-			'jihcheng', 'jinsung_1_4', 'jinsung_5'
-		),
-		'wrapping dan pack cartoning' => array(
-			'chimei', 'temach', 'best_pack', 'check_weigher', 'conveyor_sig'
+		'packaging' => array(
+			'best_pack', 'check_weigher', 'chimei', 'conveyor_sig',
+			'jihcheng', 'jinsung_1_4', 'jinsung_5', 'temach'
 		),
 	);
 
@@ -234,14 +232,29 @@ class ACL
 		}
 	}
 
-	/** Normalisasi nama area dari data user. */
-	private static function normalize_area($area)
+	/** Normalisasi nama area dari data user (termasuk nilai legacy Kemas / Wrapping). */
+	public static function normalize_area($area)
 	{
 		$clean = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)$area)));
-		if ($clean === 'wrapping & pack cartoning') {
-			return 'wrapping dan pack cartoning';
+		if (in_array($clean, array('kemas', 'wrapping & pack cartoning', 'wrapping dan pack cartoning', 'packaging'), true)) {
+			return 'packaging';
 		}
 		return $clean;
+	}
+
+	/** Label area standar untuk tampilan UI; nilai legacy dipetakan ke Packaging. */
+	public static function display_area($area)
+	{
+		$raw = trim((string)$area);
+		if ($raw === '') {
+			return '';
+		}
+		$norm = self::normalize_area($raw);
+		if ($norm === 'packaging') { return 'Packaging'; }
+		if ($norm === 'compounding') { return 'Compounding'; }
+		if ($norm === 'filling') { return 'Filling'; }
+		if ($norm === 'semua area') { return 'Semua Area'; }
+		return $raw;
 	}
 
 	/**

@@ -175,7 +175,7 @@ class DashboardController extends SecureController{
 		$machines = $this->allowedDashboardMachines();
 		$rows = $this->dashboardFormRows($machines, $start ? $start->format('Y-m-d') : null);
 
-		$areaLabels = array('Compounding', 'Filling', 'Kemas', 'Wrapping & Pack Cartoning');
+		$areaLabels = array('Compounding', 'Filling', 'Packaging');
 		$trend = array();
 		$volumeTrend = array();
 		$areaSubmissions = array();

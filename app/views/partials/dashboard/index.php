@@ -57,14 +57,12 @@ $escape = function($value){
 $area_colors = array(
     'Compounding' => '#007A33',
     'Filling' => '#5EA832',
-    'Kemas' => '#475569',
-    'Wrapping & Pack Cartoning' => '#94A3B8',
+    'Packaging' => '#475569',
 );
 $area_short = array(
     'Compounding' => 'Compounding',
     'Filling' => 'Filling',
-    'Kemas' => 'Kemas',
-    'Wrapping & Pack Cartoning' => 'Wrapping & Pack',
+    'Packaging' => 'Packaging',
 );
 $visible_groups = array();
 foreach ($machine_groups as $area_name => $machines_list) {
@@ -1469,7 +1467,7 @@ html[data-theme="dark"] .am-queue-action:hover {
 <?php Html::page_js('chartjs-2.9.4.min.js'); ?>
 <script nonce="<?php echo SecurityHeaders::nonce(); ?>">
 (function(){
-    var areaOrder = ['Compounding', 'Filling', 'Kemas', 'Wrapping & Pack Cartoning'];
+    var areaOrder = ['Compounding', 'Filling', 'Packaging'];
     var trendChart = null;
     var activeFetch = null;
 
