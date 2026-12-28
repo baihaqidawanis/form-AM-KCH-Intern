@@ -18,7 +18,7 @@ $all_filled = $progress && empty($units);
   <div class="bg-light p-3 mb-3">
     <div class="container-fluid">
       <h4 class="record-title mb-1">Add Autonomous Maintenance <?php echo htmlspecialchars($display_name); ?></h4>
-      <p class="text-muted mb-0">Pilih shift dan unit mesin sebelum mulai mengisi form AM.</p>
+      <p class="text-muted mb-0"><?php echo $uses_shift ? 'Pilih shift dan unit mesin sebelum mulai mengisi form AM.' : 'Pilih unit mesin sebelum mulai mengisi form AM.'; ?></p>
     </div>
   </div>
   <div class="container-fluid">
@@ -27,8 +27,8 @@ $all_filled = $progress && empty($units);
       <div class="col-lg-7 col-xl-6">
         <div class="card border-0 shadow-sm">
           <div class="card-body p-4">
-            <h5 class="font-weight-bold mb-1">Pilih Shift &amp; Unit Mesin</h5>
-            <p class="text-muted mb-4">Form checklist akan dibuka setelah shift dan unit dipastikan belum terisi hari ini.</p>
+            <h5 class="font-weight-bold mb-1"><?php echo $uses_shift ? 'Pilih Shift &amp; Unit Mesin' : 'Pilih Unit Mesin'; ?></h5>
+            <p class="text-muted mb-4"><?php echo $uses_shift ? 'Form checklist dibuka setelah shift dan unit dipastikan belum terisi hari ini.' : 'Form checklist dibuka setelah unit dipastikan belum terisi hari ini.'; ?></p>
 
             <?php if ($duplicate) { ?>
               <div class="alert alert-warning">
@@ -49,7 +49,7 @@ $all_filled = $progress && empty($units);
             <?php } ?>
 
             <?php if ($all_filled) { ?>
-              <div class="alert alert-info mb-3">Semua unit aktif sudah terisi. Tidak ada pemeriksaan yang tersisa hari ini.</div>
+              <div class="alert alert-info mb-3">Semua unit aktif sudah terisi hari ini.</div>
               <a class="btn btn-primary px-4" href="<?php print_link($machine_key); ?>">Lihat Daftar <?php echo htmlspecialchars($display_name); ?></a>
             <?php } else { ?>
             <form id="am-preflight-form" method="get" action="<?php print_link($machine_key . '/add'); ?>">

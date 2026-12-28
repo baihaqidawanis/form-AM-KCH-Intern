@@ -586,7 +586,7 @@ html[data-theme="dark"] .lb-pagination {
 		<div class="am-lb-head">
 			<div>
 				<h1 class="am-lb-title">Leaderboard AM</h1>
-				<p class="am-lb-sub">Peringkat pelaksana berdasarkan jumlah formulir AM yang diisi &middot; 1 formulir = 1 poin</p>
+				<p class="am-lb-sub">Peringkat pelaksana berdasarkan jumlah form AM yang diisi &middot; 1 form = 1 poin</p>
 			</div>
 			<div class="lb-seg" role="tablist" aria-label="Periode">
 				<a data-lb-nav href="<?php echo $e($lbUrl(array('period' => 'week', 'week' => null, 'month' => null, 'page' => null))); ?>" class="<?php echo $isMonth ? '' : 'active'; ?>">Mingguan</a>
@@ -639,8 +639,8 @@ html[data-theme="dark"] .lb-pagination {
 					<?php elseif (empty($rows)): ?>
 						<div class="lb-empty">
 							<div class="lb-empty-icon"><i class="fa fa-trophy"></i></div>
-							<p class="lb-empty-title">Belum ada formulir AM pada periode ini</p>
-							<p class="lb-empty-desc">Peringkat akan muncul otomatis setelah ada pelaksana yang mengisi formulir AM pada rentang <?php echo $e($filters['label']); ?>.</p>
+							<p class="lb-empty-title">Belum ada form AM pada periode ini</p>
+							<p class="lb-empty-desc">Peringkat akan muncul otomatis setelah ada pelaksana yang mengisi form AM pada rentang <?php echo $e($filters['label']); ?>.</p>
 							<div class="lb-empty-actions">
 								<a data-lb-nav class="btn btn-sm btn-outline-secondary" href="<?php echo $e($lbUrl(array($periodKey => $filters['prev'], 'page' => null))); ?>"><i class="fa fa-angle-left mr-1"></i> Periode Sebelumnya</a>
 								<?php if (!$isMonth): ?>
@@ -666,7 +666,7 @@ html[data-theme="dark"] .lb-pagination {
 									</span>
 									<span class="lb-avatar"><?php echo $initials($row['nama']); ?></span>
 									<span class="lb-who">
-										<span class="lb-name"><?php echo $e($row['nama']); ?><?php echo $isYou ? '<span class="lb-you-tag">Kamu</span>' : ''; ?></span>
+										<span class="lb-name"><?php echo $e($row['nama']); ?><?php echo $isYou ? '<span class="lb-you-tag">Anda</span>' : ''; ?></span>
 										<span class="lb-meta"><?php echo $row['user_area'] !== '' ? $e($row['user_area']) . ' · ' : ''; ?><?php echo (int)$row['machines']; ?> jenis mesin</span>
 									</span>
 									<span class="lb-score-wrap">
@@ -693,7 +693,7 @@ html[data-theme="dark"] .lb-pagination {
 			<aside class="lb-side">
 				<div class="lb-surface">
 					<div class="lb-side-section">
-						<div class="lb-eyebrow">Posisi Kamu</div>
+						<div class="lb-eyebrow">Posisi Anda</div>
 						<?php if ($self !== null): ?>
 							<div class="lb-self-card">
 								<div class="lb-self-top">
@@ -706,7 +706,7 @@ html[data-theme="dark"] .lb-pagination {
 							</div>
 						<?php else: ?>
 							<div class="lb-self-empty">
-								Belum ada formulir AM yang kamu isi pada periode ini.
+								Belum ada form AM yang Anda isi pada periode ini.
 								<div class="mt-2">
 									<a class="small font-weight-bold" href="<?php echo $e(get_link('home')); ?>">Isi Form AM Sekarang <i class="fa fa-angle-right"></i></a>
 								</div>

@@ -6,8 +6,8 @@ $days = $is_all_period ? 'all' : (in_array(intval($raw_days), array(7, 30), true
 $period_tag_label = $is_all_period ? 'Semua waktu' : ($days . ' hari terakhir');
 $period_short_label = $is_all_period ? 'semua waktu' : ($days . ' hari');
 $period_micro_label = $is_all_period ? 'Total semua' : ('Total ' . $days . ' hari');
-$chart_sub_prefix = $is_all_period ? 'Rekap per bulan (semua data)' : ($days . ' hari terakhir');
-$chart_title_volume = $is_all_period ? 'Aktivitas Pengisian Bulanan per Area' : 'Aktivitas Pengisian Harian per Area';
+$chart_sub_prefix = $is_all_period ? 'Rekap bulanan (semua data)' : ($days . ' hari terakhir');
+$chart_title_volume = $is_all_period ? 'Pengisian Bulanan per Area' : 'Pengisian Harian per Area';
 $chart_title_nok = $is_all_period ? 'Temuan Kendala Bulanan per Area' : 'Temuan Kendala Harian per Area';
 $summary = array_merge(array(
     'today_total' => 0,
@@ -43,8 +43,13 @@ $machine_groups = is_array($data['machine_groups'] ?? null) ? $data['machine_gro
 $packaging_progress = is_array($data['packaging_progress'] ?? null) ? $data['packaging_progress'] : array();
 $load_error = !empty($data['load_error']);
 $operational_date = (string)($data['operational_date'] ?? date('Y-m-d'));
-$operational_timestamp = strtotime($operational_date);
-$operational_label = $operational_timestamp ? date('d M Y', $operational_timestamp) : $operational_date;
+$format_id_date = function($raw_date){
+    $ts = strtotime((string)$raw_date);
+    if (!$ts) { return (string)$raw_date; }
+    $months = array(1=>'Jan',2=>'Feb',3=>'Mar',4=>'Apr',5=>'Mei',6=>'Jun',7=>'Jul',8=>'Agu',9=>'Sep',10=>'Okt',11=>'Nov',12=>'Des');
+    return date('d', $ts) . ' ' . ($months[intval(date('n', $ts))] ?? date('M', $ts)) . ' ' . date('Y', $ts);
+};
+$operational_label = $format_id_date($operational_date);
 $escape = function($value){
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 };
@@ -280,7 +285,7 @@ if ($period_total > 0) {
     margin-top: 3px;
 }
 
-/* Segmented Vertical-Tick Gauge (Vantus ERP signature micro-bar) */
+/* Smooth Precision Capsule Bars (Apple Health / macOS Storage aesthetic) */
 .am-seg-block { margin-bottom: 16px; }
 .am-seg-meta {
     display: flex;
@@ -291,19 +296,56 @@ if ($period_total > 0) {
     margin-bottom: 8px;
 }
 .am-seg-meta strong { color: var(--ak-text, #111827); font-variant-numeric: tabular-nums; }
-.am-tick-gauge {
-    display: grid;
-    grid-template-columns: repeat(24, minmax(0, 1fr));
-    gap: 3px;
-    height: 14px;
+.am-smooth-track {
+    height: 7px;
+    border-radius: 999px;
+    background: #E8EDF2;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+    display: flex;
+    overflow: hidden;
+    gap: 2px;
 }
-.am-tick {
-    border-radius: 3px;
-    background: #E2E8F0;
-    transition: background-color .2s ease;
+.am-smooth-ok {
+    background: linear-gradient(90deg, #007A33 0%, #2F9E44 100%);
+    height: 100%;
+    border-radius: 999px;
+    transition: width .35s cubic-bezier(.22, 1, .36, 1);
 }
-.am-tick--ok { background: var(--ak-green, #007A33); }
-.am-tick--nok { background: #DC2626; }
+.am-smooth-nok {
+    background: #DC2626;
+    height: 100%;
+    border-radius: 999px;
+    transition: width .35s cubic-bezier(.22, 1, .36, 1);
+}
+.am-scale-track {
+    position: relative;
+    height: 7px;
+    border-radius: 999px;
+    background: #E8EDF2;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+}
+.am-scale-fill {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #007A33 0%, #5EA832 100%);
+    transition: width .35s cubic-bezier(.22, 1, .36, 1);
+}
+.am-scale-track::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        transparent calc(25% - 0.5px), rgba(255, 255, 255, 0.85) calc(25% - 0.5px), rgba(255, 255, 255, 0.85) calc(25% + 0.5px), transparent calc(25% + 0.5px),
+        transparent calc(50% - 0.5px), rgba(255, 255, 255, 0.85) calc(50% - 0.5px), rgba(255, 255, 255, 0.85) calc(50% + 0.5px), transparent calc(50% + 0.5px),
+        transparent calc(75% - 0.5px), rgba(255, 255, 255, 0.85) calc(75% - 0.5px), rgba(255, 255, 255, 0.85) calc(75% + 0.5px), transparent calc(75% + 0.5px)
+    );
+}
 
 /* Borderless Editorial Footer Metrics (replaces nested mini-boxes) */
 .am-micro-strip {
@@ -450,7 +492,7 @@ if ($period_total > 0) {
 .am-info-popover-wrapper { position: relative; display: inline-flex; align-items: center; vertical-align: baseline; }
 .am-info-trigger { background: transparent; border: none; color: var(--ak-muted, #6E6E73); cursor: pointer; font-size: .82rem; line-height: 1; padding: 0 3px; transition: color .15s ease; }
 .am-info-trigger:hover, .am-info-trigger:focus { color: var(--ak-green, #009639); outline: none; }
-.am-info-popover-box { position: absolute; top: calc(100% + 8px); left: 0; z-index: 1050; width: 280px; max-width: calc(100vw - 48px); background: #FFFFFF; border: 1px solid rgba(0,0,0,0.12); border-radius: 10px; box-shadow: 0 10px 28px rgba(0,0,0,0.12); padding: 12px 14px; display: none; text-transform: none; letter-spacing: normal; font-weight: 400; }
+.am-info-popover-box { position: absolute; top: calc(100% + 8px); left: 0; z-index: 1050; width: 280px; max-width: calc(100vw - 48px); background: #FFFFFF !important; border: 1px solid rgba(15, 23, 42, 0.14); border-radius: 10px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14); padding: 12px 14px; display: none; text-transform: none; letter-spacing: normal; font-weight: 400; }
 .am-info-popover-box::before { content: ''; position: absolute; top: -6px; left: 10px; width: 10px; height: 10px; background: #FFFFFF; border-left: 1px solid rgba(0,0,0,0.12); border-top: 1px solid rgba(0,0,0,0.12); transform: rotate(45deg); }
 .am-info-popover-title { font-size: .8rem; font-weight: 700; color: #1D1D1F; }
 .am-info-close { background: transparent; border: none; font-size: 1.2rem; line-height: 1; color: #8E8E93; cursor: pointer; padding: 0 4px; }
@@ -502,50 +544,60 @@ if ($period_total > 0) {
     transition: all .15s ease;
 }
 .am-chart-switch-btn:hover { color: var(--ak-text, #1D1D1F); }
+.am-chart-switch-btn:focus { outline: none !important; }
+.am-chart-switch-btn:focus-visible { box-shadow: 0 0 0 2px rgba(0, 122, 51, 0.28); }
 .am-chart-switch-btn.active {
     background: #FFFFFF;
-    color: var(--ak-green, #009639);
+    color: var(--ak-green, #007A33);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.09);
 }
 .am-mini-badge {
-    font-size: .68rem;
+    font-size: .74rem;
     font-weight: 700;
-    padding: 1px 6px;
-    border-radius: 999px;
+    padding: 0;
+    background: transparent;
     font-variant-numeric: tabular-nums;
 }
-.am-mini-badge--ok { background: var(--ak-mint, #F0F8EC); color: var(--ak-green, #009639); }
-.am-mini-badge--nok { background: #FEECEB; color: #C92A2A; }
+.am-mini-badge--ok { color: var(--ak-muted, #64748B); }
+.am-mini-badge--nok { color: #B42318; }
 
 .am-chart-wrap { height: 288px; position: relative; padding: 8px 20px 16px; }
 .am-chart-callout {
     position: absolute;
-    top: 12px;
-    right: 24px;
+    top: 10px;
+    right: 22px;
     z-index: 3;
-    background: var(--ak-mint, #F0F8EC);
-    border: 1px solid var(--ak-mint-border, #D1EBB8);
-    color: var(--ak-green, #009639);
-    font-size: .74rem;
-    font-weight: 600;
-    padding: 4px 11px;
-    border-radius: 999px;
+    background: transparent;
+    border: 0;
+    color: var(--ak-muted, #64748B);
+    font-size: .77rem;
+    font-weight: 500;
+    line-height: 1.25;
+    padding: 0;
     display: none;
+    align-items: center;
+    gap: 6px;
     pointer-events: none;
+}
+.am-chart-callout .fa {
+    color: var(--ak-green, #007A33);
+    font-size: .85rem;
+    line-height: 1;
+    margin: 0 !important;
 }
 
 .am-alert-count {
-    background: rgba(180, 35, 24, 0.08);
-    border: 1px solid rgba(180, 35, 24, 0.18);
-    border-radius: 999px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
     color: #B42318;
     display: inline-flex;
-    align-items: center;
-    font-size: .72rem;
+    align-items: baseline;
+    font-size: .8rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1.2;
-    padding: 3px 9px;
+    padding: 0;
     white-space: nowrap;
 }
 .am-monitor-pane--queue .am-pane-head {
@@ -932,11 +984,11 @@ html[data-theme="dark"] .am-queue-action:hover {
                 <p class="am-dashboard-subtitle">
                     <span>Tanggal operasional <?php echo $escape($operational_label); ?><?php if(!empty($data['has_restricted_scope'])){ ?> &middot; Area penugasan Anda<?php } ?></span>
                     <?php if($overdue_total > 0){ ?>
-                        <span class="am-exec-status am-exec-status--warn"><span class="am-exec-status-dot" aria-hidden="true"></span><?php echo $overdue_total; ?> laporan lewat 24 jam</span>
+                        <span class="am-exec-status am-exec-status--warn"><span class="am-exec-status-dot" aria-hidden="true"></span><?php echo $overdue_total; ?> form lewat 24 jam</span>
                     <?php } elseif($urgent_total > 0){ ?>
-                        <span class="am-exec-status am-exec-status--warn"><span class="am-exec-status-dot" aria-hidden="true"></span><?php echo $urgent_total; ?> laporan perlu ditinjau</span>
+                        <span class="am-exec-status am-exec-status--warn"><span class="am-exec-status-dot" aria-hidden="true"></span><?php echo $urgent_total; ?> form perlu direview</span>
                     <?php } else { ?>
-                        <span class="am-exec-status"><span class="am-exec-status-dot" aria-hidden="true"></span>Semua laporan sudah ditinjau</span>
+                        <span class="am-exec-status"><span class="am-exec-status-dot" aria-hidden="true"></span>Semua form sudah direview</span>
                     <?php } ?>
                 </p>
             </div>
@@ -966,7 +1018,7 @@ html[data-theme="dark"] .am-queue-action:hover {
                                         <span class="am-info-popover-title"><i class="fa fa-info-circle text-success mr-1"></i> Cara Perhitungan</span>
                                         <button type="button" class="am-info-close" aria-label="Tutup">&times;</button>
                                     </div>
-                                    <p class="am-info-popover-text">Dihitung berdasarkan jumlah pengisian per shift (Shift 1, 2, dan 3). Pada Check Sheet Periode, seluruh shift otomatis digabung menjadi 1 formulir utuh.</p>
+                                    <p class="am-info-popover-text">Dihitung per shift yang diisi (Shift 1, 2, dan 3). Di Check Sheet Periode, seluruh shift pada hari yang sama otomatis digabung menjadi satu formulir.</p>
                                 </div>
                             </span>
                         </span>
@@ -991,23 +1043,14 @@ html[data-theme="dark"] .am-queue-action:hover {
 
                     <div class="am-seg-block">
                         <div class="am-seg-meta">
-                            <span>Inspeksi tanpa kendala (<?php echo $period_short_label; ?>)</span>
+                            <span>Pengisian tanpa kendala (<?php echo $period_short_label; ?>)</span>
                             <strong><?php echo $period_total > 0 ? ($first_pass_ok_rate . '% (' . $period_ok_sessions . ' dari ' . $period_total . ')') : 'Belum ada data'; ?></strong>
                         </div>
-                        <?php
-                        $ok_ticks = 0;
-                        $nok_ticks = 0;
-                        if ($period_total > 0) {
-                            $ok_ticks = intval(round(($period_ok_sessions / $period_total) * 24));
-                            $nok_ticks = 24 - $ok_ticks;
-                            if ($period_nok_sessions > 0 && $nok_ticks === 0) { $ok_ticks = 23; $nok_ticks = 1; }
-                            if ($period_ok_sessions > 0 && $ok_ticks === 0) { $ok_ticks = 1; $nok_ticks = 23; }
-                        }
-                        ?>
-                        <div class="am-tick-gauge" aria-hidden="true">
-                            <?php for ($t = 0; $t < 24; $t++) {
-                                $t_cls = ($t < $ok_ticks) ? 'am-tick--ok' : (($t < $ok_ticks + $nok_ticks) ? 'am-tick--nok' : '');
-                            ?><span class="am-tick <?php echo $t_cls; ?>"></span><?php } ?>
+                        <div class="am-smooth-track" aria-hidden="true">
+                            <?php if($period_total > 0){ ?>
+                                <?php if($ok_bar_pct > 0){ ?><div class="am-smooth-ok" style="width: <?php echo $ok_bar_pct; ?>%;"></div><?php } ?>
+                                <?php if($nok_bar_pct > 0){ ?><div class="am-smooth-nok" style="width: <?php echo $nok_bar_pct; ?>%;"></div><?php } ?>
+                            <?php } ?>
                         </div>
                     </div>
                 </div>
@@ -1019,7 +1062,7 @@ html[data-theme="dark"] .am-queue-action:hover {
                     </div>
                     <div class="am-micro-item">
                         <div class="am-micro-val <?php echo $urgent_total > 0 ? 'am-micro-val--danger' : 'am-micro-val--ok'; ?>"><?php echo $urgent_total; ?></div>
-                        <div class="am-micro-lbl">Perlu ditinjau</div>
+                        <div class="am-micro-lbl">Perlu direview</div>
                     </div>
                     <div class="am-micro-item">
                         <div class="am-micro-val <?php echo $overdue_total > 0 ? 'am-micro-val--danger' : ''; ?>"><?php echo $overdue_total; ?></div>
@@ -1106,15 +1149,11 @@ html[data-theme="dark"] .am-queue-action:hover {
                         <span class="am-coverage-lbl">Unit mesin terisi hari ini</span>
                         <span class="am-coverage-val"><?php echo $filled_units_today; ?> dari <?php echo $active_units_total; ?> unit aktif (<?php echo $unit_coverage_pct; ?>%)</span>
                     </div>
-                    <?php
-                    $unit_ticks = $active_units_total > 0 ? intval(round(($filled_units_today / $active_units_total) * 24)) : 0;
-                    if ($filled_units_today > 0 && $unit_ticks === 0) { $unit_ticks = 1; }
-                    ?>
-                    <div class="am-tick-gauge mt-1" aria-hidden="true">
-                        <?php for ($t = 0; $t < 24; $t++) { ?><span class="am-tick <?php echo $t < $unit_ticks ? 'am-tick--ok' : ''; ?>"></span><?php } ?>
+                    <div class="am-scale-track mt-1" aria-hidden="true">
+                        <div class="am-scale-fill" style="width: <?php echo $unit_coverage_pct; ?>%;"></div>
                     </div>
                     <?php if($deactivated_units_total > 0){ ?>
-                        <div class="small text-muted mt-1" style="font-size: .71rem;"><?php echo $deactivated_units_total; ?> unit sedang nonaktif (deaktivasi)</div>
+                        <div class="small text-muted mt-1" style="font-size: .71rem;"><?php echo $deactivated_units_total; ?> unit sedang nonaktif</div>
                     <?php } ?>
                 </div>
             </div>
@@ -1126,7 +1165,7 @@ html[data-theme="dark"] .am-queue-action:hover {
                 <div class="am-pane-head">
                     <div>
                         <h2 class="am-pane-title" id="amTrendTitle"><?php echo $default_chart_mode === 'nok' ? $chart_title_nok : $chart_title_volume; ?></h2>
-                        <p class="am-pane-note" id="amTrendSubtitle"><?php echo $chart_sub_prefix; ?> &middot; <?php echo $default_chart_mode === 'nok' ? 'jumlah part bermasalah (NOK)' : 'jumlah form yang telah diisi'; ?></p>
+                        <p class="am-pane-note" id="amTrendSubtitle"><?php echo $chart_sub_prefix; ?> &middot; <?php echo $default_chart_mode === 'nok' ? 'jumlah part NOK' : 'jumlah form terisi'; ?></p>
                     </div>
                     <div class="am-chart-switch" role="group" aria-label="Pilih tampilan grafik">
                         <button type="button" class="am-chart-switch-btn <?php echo $default_chart_mode === 'volume' ? 'active' : ''; ?>" data-chart-mode="volume">
@@ -1138,7 +1177,7 @@ html[data-theme="dark"] .am-queue-action:hover {
                     </div>
                 </div>
                 <div class="am-chart-wrap">
-                    <div class="am-chart-callout" id="amNokZeroCallout"><i class="fa fa-check-circle mr-1"></i> Tidak ada temuan kendala pada <?php echo $period_short_label; ?></div>
+                    <div class="am-chart-callout" id="amNokZeroCallout"><i class="fa fa-check-circle" aria-hidden="true"></i><span><?php echo $is_all_period ? 'Belum ada temuan kendala' : ('Tidak ada kendala dalam ' . $days . ' hari terakhir'); ?></span></div>
                     <canvas id="amNokTrendChart" role="img" aria-label="Grafik harian AM per area">Grafik tidak didukung oleh browser ini.</canvas>
                 </div>
             </div>
@@ -1146,17 +1185,16 @@ html[data-theme="dark"] .am-queue-action:hover {
             <div class="am-monitor-pane am-monitor-pane--queue">
                 <div class="am-pane-head">
                     <div>
-                        <h2 class="am-pane-title">Perlu Ditinjau</h2>
-                        <p class="am-pane-note">Form berkendala menunggu persetujuan</p>
+                        <h2 class="am-pane-title">Perlu Direview</h2>
+                        <p class="am-pane-note">Form dengan kendala yang menunggu approval</p>
                     </div>
-                    <?php if($urgent_total > 0){ ?><span class="am-alert-count"><?php echo $urgent_total; ?></span><?php } ?>
+                    <?php if($urgent_total > 0){ ?><span class="am-alert-count"><?php echo $urgent_total; ?> form</span><?php } ?>
                 </div>
                 <?php if(!empty($queue)){ ?>
                     <ul class="am-queue">
                         <?php foreach($queue as $item){
                             $item_date = !empty($item['operational_date']) ? substr((string)$item['operational_date'], 0, 10) : substr((string)($item['created_at'] ?? ''), 0, 10);
-                            $item_timestamp = strtotime($item_date);
-                            $item_date_label = $item_timestamp ? date('d M Y', $item_timestamp) : $item_date;
+                            $item_date_label = $format_id_date($item_date);
                             $shift = trim((string)($item['shift'] ?? ''));
                             $nok_count = intval($item['nok_count'] ?? 0);
                             $is_overdue = !empty($item['is_overdue']);
@@ -1168,17 +1206,17 @@ html[data-theme="dark"] .am-queue-action:hover {
                                     <div class="am-queue-meta"><?php echo $escape($item_date_label); ?><?php if($shift !== ''){ ?> &middot; Shift <?php echo $escape($shift); ?><?php } ?></div>
                                     <div class="am-queue-signal">
                                         <?php if($nok_count > 0){ ?><span class="am-queue-nok-txt"><span class="am-queue-nok-dot" aria-hidden="true"></span><?php echo $nok_count; ?> Part NOK</span><?php } ?>
-                                        <?php if($is_overdue){ ?><span class="am-queue-sep">&middot;</span><span class="am-queue-overdue-txt" title="Menunggu persetujuan <?php echo $pending_hours; ?> jam">Lewat 24 jam</span><?php } elseif(empty($item['approval'])){ ?><span class="am-queue-sep">&middot;</span><span>Menunggu approval</span><?php } ?>
+                                        <?php if($is_overdue){ ?><span class="am-queue-sep">&middot;</span><span class="am-queue-overdue-txt" title="Menunggu approval <?php echo $pending_hours; ?> jam">Lewat 24 jam</span><?php } elseif(empty($item['approval'])){ ?><span class="am-queue-sep">&middot;</span><span>Menunggu approval</span><?php } ?>
                                     </div>
                                 </div>
-                                <?php if(!empty($item['action_path'])){ ?><a class="btn btn-sm am-queue-action" href="<?php print_link($item['action_path']); ?>">Tinjau <i class="fa fa-angle-right"></i></a><?php } ?>
+                                <?php if(!empty($item['action_path'])){ ?><a class="btn btn-sm am-queue-action" href="<?php print_link($item['action_path']); ?>">Review <i class="fa fa-angle-right"></i></a><?php } ?>
                             </li>
                         <?php } ?>
                     </ul>
                 <?php } elseif($load_error){ ?>
                     <div class="am-empty-state text-muted"><i class="fa fa-database"></i>Daftar belum dapat dimuat.</div>
                 <?php } else { ?>
-                    <div class="am-empty-state"><i class="fa fa-check-circle"></i>Semua laporan bersih dan sudah disetujui</div>
+                    <div class="am-empty-state"><i class="fa fa-check-circle"></i>Semua form sudah di-approve dan tidak ada kendala tertunda</div>
                 <?php } ?>
             </div>
         </div>
@@ -1297,7 +1335,7 @@ html[data-theme="dark"] .am-queue-action:hover {
             <div class="am-workspace-head">
                 <div class="am-workspace-title-wrap">
                     <h2 class="am-pane-title">Status Unit &amp; Line Hari Ini</h2>
-                    <p class="am-pane-note">Progress pengisian <?php echo $escape($operational_label); ?></p>
+                    <p class="am-pane-note">Status pengisian <?php echo $escape($operational_label); ?></p>
                 </div>
                 <?php if($has_packaging || !empty($visible_groups)){ ?>
                     <ul class="nav nav-pills am-workspace-tabs" role="tablist">
@@ -1394,7 +1432,7 @@ html[data-theme="dark"] .am-queue-action:hover {
                     ?>
                         <div class="tab-pane fade <?php echo $is_first_active ? 'show active' : ''; ?>" id="am-area-<?php echo $area_index; ?>" role="tabpanel" aria-labelledby="am-area-tab-<?php echo $area_index; ?>">
                             <div class="am-matrix-meta">
-                                <span><?php echo count($area_cells); ?> modul mesin &middot; <?php echo $area_done_sum; ?> dari <?php echo $area_active_sum; ?> unit aktif terisi &middot; klik nama modul untuk membuka form</span>
+                                <span><?php echo count($area_cells); ?> jenis mesin &middot; <?php echo $area_done_sum; ?> dari <?php echo $area_active_sum; ?> unit aktif terisi &middot; klik nama mesin untuk membuka form</span>
                                 <span class="am-legend">
                                     <span class="am-legend-item"><span class="am-dot am-dot--done"></span> Terisi</span>
                                     <span class="am-legend-item"><span class="am-dot am-dot--todo"></span> Belum</span>
@@ -1527,7 +1565,7 @@ html[data-theme="dark"] .am-queue-action:hover {
                     callbacks: {
                         label: function(item, chartData){
                             var set = chartData.datasets[item.datasetIndex];
-                            var unit = currentMode === 'nok' ? ' part bermasalah (NOK)' : ' form diisi';
+                            var unit = currentMode === 'nok' ? ' part NOK' : ' form terisi';
                             return ' ' + set.label + ': ' + item.yLabel + unit;
                         }
                     }
@@ -1588,7 +1626,7 @@ html[data-theme="dark"] .am-queue-action:hover {
                     titleEl.textContent = currentMode === 'nok' ? titleNok : titleVolume;
                 }
                 if (subEl) {
-                    subEl.textContent = subPrefix + ' · ' + (currentMode === 'nok' ? 'jumlah part bermasalah (NOK)' : 'jumlah form yang telah diisi');
+                    subEl.textContent = subPrefix + ' · ' + (currentMode === 'nok' ? 'jumlah part NOK' : 'jumlah form terisi');
                 }
                 syncCallout();
             });

@@ -2018,29 +2018,27 @@ table .td-checkbox .custom-control-label::after {
    ========================================================================== */
 html[data-theme="dark"] {
     color-scheme: dark;
-    --ak-canvas: #0E1310;
-    --ak-surface: #161C18;
-    --ak-surface-2: #1E2621;
-    --ak-text: #EDF2EE;
-    --ak-muted: #9AA69E;
-    --ak-border: rgba(255, 255, 255, 0.09);
-    --ak-green: #22C55E;
-    --ak-green-hover: #16A34A;
-    --ak-green-accent: #86BD40;
-    --ak-mint: rgba(34, 197, 94, 0.14);
-    --ak-mint-border: rgba(134, 189, 64, 0.30);
-    --ak-red: #FF6961;
-    --ak-red-tint: rgba(255, 59, 48, 0.16);
-    --ak-amber: #FFB340;
-    --ak-amber-tint: rgba(255, 159, 10, 0.16);
-    --ak-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    --ak-canvas: #0F1412;
+    --ak-surface: #161C19;
+    --ak-surface-2: #1E2521;
+    --ak-text: #E9EFEA;
+    --ak-muted: #93A198;
+    --ak-border: rgba(255, 255, 255, 0.085);
+    --ak-green: #2E9E5B;
+    --ak-green-hover: #25854B;
+    --ak-green-accent: #6B9E3E;
+    --ak-mint: rgba(46, 158, 91, 0.13);
+    --ak-mint-border: rgba(46, 158, 91, 0.28);
+    --ak-red: #E06C65;
+    --ak-red-tint: rgba(224, 108, 101, 0.15);
+    --ak-amber: #E5A93C;
+    --ak-amber-tint: rgba(229, 169, 60, 0.15);
+    --ak-shadow: 0 6px 22px rgba(0, 0, 0, 0.32);
 }
 
 html[data-theme="dark"] body {
     background-color: var(--ak-canvas) !important;
-    background-image:
-        radial-gradient(ellipse 75% 45% at 15% -5%, rgba(34, 197, 94, 0.11), transparent 60%),
-        radial-gradient(ellipse 60% 40% at 90% 0%, rgba(134, 189, 64, 0.07), transparent 55%) !important;
+    background-image: none !important;
     color: var(--ak-text) !important;
 }
 
@@ -2597,21 +2595,21 @@ html[data-theme="dark"] .am-donut-svg>circle:first-child {
 }
 
 html[data-theme="dark"] .am-seg-track,
+html[data-theme="dark"] .am-smooth-track,
+html[data-theme="dark"] .am-scale-track,
 html[data-theme="dark"] .am-shift-track,
 html[data-theme="dark"] .am-cell-bar {
     background: rgba(255, 255, 255, 0.08);
+    box-shadow: none;
 }
 
-html[data-theme="dark"] .am-tick {
-    background: rgba(255, 255, 255, 0.09);
-}
-
-html[data-theme="dark"] .am-tick--ok {
-    background: #22C55E;
-}
-
-html[data-theme="dark"] .am-tick--nok {
-    background: #EF4444;
+html[data-theme="dark"] .am-scale-track::after {
+    background: linear-gradient(
+        90deg,
+        transparent calc(25% - 0.5px), rgba(14, 19, 16, 0.72) calc(25% - 0.5px), rgba(14, 19, 16, 0.72) calc(25% + 0.5px), transparent calc(25% + 0.5px),
+        transparent calc(50% - 0.5px), rgba(14, 19, 16, 0.72) calc(50% - 0.5px), rgba(14, 19, 16, 0.72) calc(50% + 0.5px), transparent calc(50% + 0.5px),
+        transparent calc(75% - 0.5px), rgba(14, 19, 16, 0.72) calc(75% - 0.5px), rgba(14, 19, 16, 0.72) calc(75% + 0.5px), transparent calc(75% + 0.5px)
+    );
 }
 
 html[data-theme="dark"] .am-matrix-meta {
@@ -2681,7 +2679,7 @@ html[data-theme="dark"] .am-unit-off-tag {
 }
 
 html[data-theme="dark"] .am-dot--done {
-    background: #22C55E;
+    background: #2E9E5B;
 }
 
 html[data-theme="dark"] .am-dot--todo {
@@ -2693,11 +2691,17 @@ html[data-theme="dark"] .am-dot--off {
 }
 
 html[data-theme="dark"] .am-queue-badge--nok,
-html[data-theme="dark"] .am-alert-count,
 html[data-theme="dark"] .am-exec-pill--warn {
     background: rgba(239, 68, 68, 0.16);
     border-color: rgba(239, 68, 68, 0.34);
     color: #FCA5A5;
+}
+
+html[data-theme="dark"] .am-alert-count,
+html[data-theme="dark"] .am-mini-badge--nok {
+    background: transparent;
+    border: 0;
+    color: #F87171;
 }
 
 html[data-theme="dark"] .am-queue-badge--pending {
@@ -2725,12 +2729,12 @@ html[data-theme="dark"] .am-workspace-tabs .nav-link:hover {
 html[data-theme="dark"] .am-workspace-tabs .nav-link.active {
     background: transparent !important;
     color: var(--ak-text) !important;
-    border-bottom-color: #22C55E !important;
+    border-bottom-color: #2E9E5B !important;
 }
 
 html[data-theme="dark"] .am-tab-count--active,
 html[data-theme="dark"] .am-workspace-tabs .nav-link.active .am-tab-count--active {
-    color: #4ADE80 !important;
+    color: #52B788 !important;
 }
 
 html[data-theme="dark"] .am-home-col-title,
