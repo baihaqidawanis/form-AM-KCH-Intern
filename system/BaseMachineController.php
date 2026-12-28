@@ -589,6 +589,28 @@ abstract class BaseMachineController extends SecureController
 		if (!empty($request->date_from)) { $db->where("$sql.created_at", trim($request->date_from) . ' 00:00:00', '>='); }
 		if (!empty($request->date_to)) { $db->where("$sql.created_at", trim($request->date_to) . ' 23:59:59', '<='); }
 		if (!empty($request->mesin)) { $db->where("$sql.mesin", $request->mesin); }
+		$status_filter = strtolower(trim((string)($request->status ?? '')));
+		if (in_array($status_filter, array('nok', 'pending', 'ok'), true)) {
+			$hist_parts = $this->historicalPartFields();
+			$nok_expr_parts = array();
+			foreach ($hist_parts as $part) {
+				if (preg_match('/^[a-z0-9_]+$/', $part)) {
+					$nok_expr_parts[] = "COALESCE($sql.$part, '') = 'NOK'";
+				}
+			}
+			$nok_sql = !empty($nok_expr_parts)
+				? ('(' . implode(' OR ', $nok_expr_parts) . ')')
+				: ("EXISTS (SELECT 1 FROM " . $this->kendalaTable() . " k_chk WHERE k_chk.id_am = $sql.$idcol)");
+			if ($status_filter === 'nok') {
+				$db->where($nok_sql);
+			} elseif ($status_filter === 'pending') {
+				$db->where("($sql.approval IS NULL OR TRIM($sql.approval) = '')");
+			} elseif ($status_filter === 'ok') {
+				$db->where("NOT $nok_sql");
+			}
+		} else {
+			$status_filter = '';
+		}
 		if ($fieldname) {
 			$allowed_filters = array($idcol => "$sql.$idcol", 'mesin' => "$sql.mesin", 'operational_date' => "$sql.operational_date", 'approval' => "$sql.approval", 'user_create' => "$sql.user_create", 'user_approve' => "$sql.user_approve");
 			if (!array_key_exists($fieldname, $allowed_filters)) {
@@ -620,6 +642,7 @@ abstract class BaseMachineController extends SecureController
 		// Begitu sebuah mesin memakai shift, overview harus menjadi satu report
 		// harian seperti Illapak, bukan tiga form yang terpisah.
 		$data->uses_shift = $has_shift_history;
+		$data->status_filter = $status_filter;
 		// Manager dan QA hanya melihat/review; sembunyikan tombol Add New di semua overview mesin.
 		if (in_array(intval(get_active_user('user_role_id')), array(2, 6), true)) { $this->view->show_header = false; }
 		return $this->render_view($data->uses_shift ? 'machine_shift_list.php' : "$table/list2.php", $data);
@@ -1403,7 +1426,19 @@ abstract class BaseMachineController extends SecureController
 				$result = $this->updateApprovalSafely($rec_id, $modeldata['approval'] ?? null);
 				if ($result['success']) { $this->write_to_log('edit', 'true'); $this->set_flash_msg($result['message'], 'success'); }
 				else { $this->set_flash_msg($result['message'], ($result['status'] ?? 500) === 403 ? 'danger' : 'warning'); }
+				$return_target = (string)($_SESSION['am_approval_return'] ?? '');
+				unset($_SESSION['am_approval_return']);
+				if ($return_target !== '' && preg_match('#^approval(?:\?[A-Za-z0-9_=&%\-\.+]*)?$#', $return_target)) {
+					return $this->redirect($return_target);
+				}
 				return $this->redirect($table);
+			}
+		} else {
+			$req_return = trim((string)($this->request->return ?? ''));
+			if ($req_return !== '' && preg_match('#^approval(?:\?[A-Za-z0-9_=&%\-\.+]*)?$#', $req_return)) {
+				$_SESSION['am_approval_return'] = $req_return;
+			} else {
+				unset($_SESSION['am_approval_return']);
 			}
 		}
 		$db->where("$sql.$idcol", $rec_id); $data = $db->getOne($sql, array($idcol, 'approval'));
