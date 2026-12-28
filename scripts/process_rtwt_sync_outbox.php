@@ -11,6 +11,8 @@ require dirname(__DIR__) . '/config.php';
 
 function postRtwtOutbox(string $url, array $payload, array $headers, ?string $photoPath = null): array
 {
+    $verify = !defined('RTWT_SSL_VERIFY') || RTWT_SSL_VERIFY;
+    $caFile = defined('RTWT_SSL_CA_FILE') ? trim((string) RTWT_SSL_CA_FILE) : '';
     if (function_exists('curl_init') && ($photoPath === null || class_exists('CURLFile'))) {
         $body = $payload;
         if ($photoPath !== null) {
@@ -18,7 +20,14 @@ function postRtwtOutbox(string $url, array $payload, array $headers, ?string $ph
         }
         $ch = curl_init($url);
         if ($ch === false) return [false, 0, 'cURL tidak dapat memulai koneksi.'];
-        curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => $headers, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_NOSIGNAL => true]);
+        $opts = [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => $headers, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_NOSIGNAL => true];
+        if (!$verify) {
+            $opts[CURLOPT_SSL_VERIFYPEER] = false;
+            $opts[CURLOPT_SSL_VERIFYHOST] = 0;
+        } elseif ($caFile !== '' && is_readable($caFile)) {
+            $opts[CURLOPT_CAINFO] = $caFile;
+        }
+        curl_setopt_array($ch, $opts);
         $response = curl_exec($ch);
         $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $error = curl_error($ch);
@@ -48,7 +57,12 @@ function postRtwtOutbox(string $url, array $payload, array $headers, ?string $ph
         $headers[] = 'Content-Type: application/x-www-form-urlencoded';
     }
     $headers[] = 'Content-Length: ' . strlen($body);
-    $context = stream_context_create(['http' => ['method' => 'POST', 'header' => implode("\r\n", $headers), 'content' => $body, 'timeout' => 15, 'ignore_errors' => true]]);
+    $sslOpts = $verify ? ['verify_peer' => true, 'verify_peer_name' => true] : ['verify_peer' => false, 'verify_peer_name' => false, 'allow_self_signed' => true];
+    if ($verify && $caFile !== '' && is_readable($caFile)) { $sslOpts['cafile'] = $caFile; }
+    $context = stream_context_create([
+        'http' => ['method' => 'POST', 'header' => implode("\r\n", $headers), 'content' => $body, 'timeout' => 15, 'ignore_errors' => true],
+        'ssl' => $sslOpts,
+    ]);
     $response = @file_get_contents($url, false, $context);
     $status = 0;
     foreach (($http_response_header ?? []) as $header) {

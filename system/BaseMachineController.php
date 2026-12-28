@@ -2233,13 +2233,42 @@ abstract class BaseMachineController extends SecureController
 		}
 	}
 
+	/** SSL options for RTWT HTTPS calls (supports internal CA file or LAN self-signed via .env). */
+	private function rtwtSslCurlOptions()
+	{
+		$verify = !defined('RTWT_SSL_VERIFY') || RTWT_SSL_VERIFY;
+		$caFile = defined('RTWT_SSL_CA_FILE') ? trim((string) RTWT_SSL_CA_FILE) : '';
+		if (!$verify) {
+			return array(CURLOPT_SSL_VERIFYPEER => false, CURLOPT_SSL_VERIFYHOST => 0);
+		}
+		$opts = array(CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2);
+		if ($caFile !== '' && is_readable($caFile)) {
+			$opts[CURLOPT_CAINFO] = $caFile;
+		}
+		return $opts;
+	}
+
+	private function rtwtSslStreamOptions()
+	{
+		$verify = !defined('RTWT_SSL_VERIFY') || RTWT_SSL_VERIFY;
+		$caFile = defined('RTWT_SSL_CA_FILE') ? trim((string) RTWT_SSL_CA_FILE) : '';
+		if (!$verify) {
+			return array('verify_peer' => false, 'verify_peer_name' => false, 'allow_self_signed' => true);
+		}
+		$opts = array('verify_peer' => true, 'verify_peer_name' => true);
+		if ($caFile !== '' && is_readable($caFile)) {
+			$opts['cafile'] = $caFile;
+		}
+		return $opts;
+	}
+
 	/** Sends a GET request to RTWT with cURL or the PHP HTTP stream fallback. */
 	private function sendRtwtGetRequest($url, array $headers)
 	{
 		if (function_exists('curl_init')) {
 			$ch = curl_init($url);
 			if ($ch === false) return array(false, 0, 'cURL tidak dapat memulai koneksi.');
-			curl_setopt_array($ch, array(CURLOPT_HTTPGET => true, CURLOPT_HTTPHEADER => $headers, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 2, CURLOPT_CONNECTTIMEOUT => 1, CURLOPT_NOSIGNAL => true));
+			curl_setopt_array($ch, array(CURLOPT_HTTPGET => true, CURLOPT_HTTPHEADER => $headers, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 2, CURLOPT_CONNECTTIMEOUT => 1, CURLOPT_NOSIGNAL => true) + $this->rtwtSslCurlOptions());
 			$response = curl_exec($ch);
 			$status = intval(curl_getinfo($ch, CURLINFO_HTTP_CODE));
 			$error = curl_error($ch);
@@ -2250,7 +2279,10 @@ abstract class BaseMachineController extends SecureController
 		if (!filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN)) {
 			return array(false, 0, 'PHP cURL dan HTTP stream wrapper tidak tersedia di server.');
 		}
-		$context = stream_context_create(array('http' => array('method' => 'GET', 'header' => implode("\r\n", $headers), 'timeout' => 2, 'ignore_errors' => true)));
+		$context = stream_context_create(array(
+			'http' => array('method' => 'GET', 'header' => implode("\r\n", $headers), 'timeout' => 2, 'ignore_errors' => true),
+			'ssl' => $this->rtwtSslStreamOptions(),
+		));
 		$response = @file_get_contents($url, false, $context);
 		$status = 0;
 		foreach (($http_response_header ?? array()) as $header) {
@@ -2271,7 +2303,7 @@ abstract class BaseMachineController extends SecureController
 			}
 			$ch = curl_init($url);
 			if ($ch === false) return array(false, 0, 'cURL tidak dapat memulai koneksi.');
-			curl_setopt_array($ch, array(CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => $headers, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 2, CURLOPT_CONNECTTIMEOUT => 1, CURLOPT_NOSIGNAL => true));
+			curl_setopt_array($ch, array(CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => $headers, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 2, CURLOPT_CONNECTTIMEOUT => 1, CURLOPT_NOSIGNAL => true) + $this->rtwtSslCurlOptions());
 			$response = curl_exec($ch);
 			$status = intval(curl_getinfo($ch, CURLINFO_HTTP_CODE));
 			$error = curl_error($ch);
@@ -2303,7 +2335,10 @@ abstract class BaseMachineController extends SecureController
 		}
 
 		$headers[] = 'Content-Length: ' . strlen($body);
-		$context = stream_context_create(array('http' => array('method' => 'POST', 'header' => implode("\r\n", $headers), 'content' => $body, 'timeout' => 2, 'ignore_errors' => true)));
+		$context = stream_context_create(array(
+			'http' => array('method' => 'POST', 'header' => implode("\r\n", $headers), 'content' => $body, 'timeout' => 2, 'ignore_errors' => true),
+			'ssl' => $this->rtwtSslStreamOptions(),
+		));
 		$response = @file_get_contents($url, false, $context);
 		$status = 0;
 		foreach (($http_response_header ?? array()) as $header) {

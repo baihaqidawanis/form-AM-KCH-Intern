@@ -38,16 +38,30 @@ class RtwtMasterPartSync
     public static function send($url, array $payload)
     {
         $headers = array('Authorization: Bearer ' . RTWT_API_TOKEN, 'X-RTWT-Token: ' . RTWT_API_TOKEN);
+        $verify = !defined('RTWT_SSL_VERIFY') || RTWT_SSL_VERIFY;
+        $caFile = defined('RTWT_SSL_CA_FILE') ? trim((string) RTWT_SSL_CA_FILE) : '';
         if (function_exists('curl_init')) {
             $ch = curl_init($url);
             if ($ch === false) return array(false, 0, 'cURL tidak dapat memulai koneksi.');
-            curl_setopt_array($ch, array(CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query($payload, '', '&'), CURLOPT_HTTPHEADER => array_merge($headers, array('Content-Type: application/x-www-form-urlencoded')), CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_NOSIGNAL => true));
+            $opts = array(CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query($payload, '', '&'), CURLOPT_HTTPHEADER => array_merge($headers, array('Content-Type: application/x-www-form-urlencoded')), CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_NOSIGNAL => true);
+            if (!$verify) {
+                $opts[CURLOPT_SSL_VERIFYPEER] = false;
+                $opts[CURLOPT_SSL_VERIFYHOST] = 0;
+            } elseif ($caFile !== '' && is_readable($caFile)) {
+                $opts[CURLOPT_CAINFO] = $caFile;
+            }
+            curl_setopt_array($ch, $opts);
             $response = curl_exec($ch); $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); $error = curl_error($ch); curl_close($ch);
             return array($response, $status, $error);
         }
         if (!filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN)) return array(false, 0, 'PHP cURL dan HTTP stream wrapper tidak tersedia di server.');
         $body = http_build_query($payload, '', '&');
-        $context = stream_context_create(array('http' => array('method' => 'POST', 'header' => implode("\r\n", array_merge($headers, array('Content-Type: application/x-www-form-urlencoded', 'Content-Length: ' . strlen($body)))), 'content' => $body, 'timeout' => 15, 'ignore_errors' => true)));
+        $sslOpts = $verify ? array('verify_peer' => true, 'verify_peer_name' => true) : array('verify_peer' => false, 'verify_peer_name' => false, 'allow_self_signed' => true);
+        if ($verify && $caFile !== '' && is_readable($caFile)) { $sslOpts['cafile'] = $caFile; }
+        $context = stream_context_create(array(
+            'http' => array('method' => 'POST', 'header' => implode("\r\n", array_merge($headers, array('Content-Type: application/x-www-form-urlencoded', 'Content-Length: ' . strlen($body)))), 'content' => $body, 'timeout' => 15, 'ignore_errors' => true),
+            'ssl' => $sslOpts,
+        ));
         $response = @file_get_contents($url, false, $context); $status = 0;
         foreach (($http_response_header ?? array()) as $header) if (preg_match('#^HTTP/\\S+\\s+(\\d{3})#', $header, $matches)) { $status = (int)$matches[1]; break; }
         $error = $response === false ? (string)((error_get_last()['message'] ?? 'HTTP stream gagal terhubung.')) : '';
