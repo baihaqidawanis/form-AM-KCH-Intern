@@ -3,14 +3,14 @@
   <div class="container-fluid">
     <div class="ak-page-head mb-3">
       <h4 class="record-title m-0 font-weight-bold">Kalender Operasional</h4>
-      <small class="text-muted">Sabtu-Minggu otomatis Holiday/Off mulai 12 November 2026. Admin dapat menetapkan hari operasional atau libur lainnya. Pengisian AM tetap diperbolehkan.</small>
+      <small class="text-muted">Sabtu&ndash;Minggu otomatis berstatus <strong>Holiday/Off</strong> (jam lembur 7 jam: S1 06.30&ndash;14.30, S2 14.00&ndash;22.00, S3 21.30&ndash;05.45). Untuk Sabtu <strong>Replacement Day</strong>, ubah jadi <strong>Hari Operasional</strong> supaya pakai jam shift normal (S1 06.30&ndash;15.15, S2 15.00&ndash;22.45, S3 22.30&ndash;06.45).</small>
     </div>
     <?php $this::display_page_errors(); ?>
     <div class="card mb-3">
       <div class="card-body p-3">
         <form method="post" action="<?php print_link("operational_calendar?csrf_token=$csrf_token") ?>" class="form-row align-items-end"><?php Html::csrf_token(); ?>
           <div class="col-md-2 form-group mb-2"><label class="small font-weight-bold mb-1">Tanggal</label><input required type="date" name="operational_date" class="form-control form-control-sm"></div>
-          <div class="col-md-2 form-group mb-2"><label class="small font-weight-bold mb-1">Jenis Hari</label><select name="day_type" class="custom-select custom-select-sm"><option value="holiday">Holiday/Off</option><option value="working">Hari Operasional</option></select></div>
+          <div class="col-md-2 form-group mb-2"><label class="small font-weight-bold mb-1">Jenis Hari</label><select name="day_type" class="custom-select custom-select-sm"><option value="holiday">Holiday/Off (Lembur 7 jam)</option><option value="working">Hari Operasional / Replacement Day</option></select></div>
           <div class="col-md-3 form-group mb-2"><label class="small font-weight-bold mb-1">Keterangan Libur</label><input required type="text" name="label" class="form-control form-control-sm" value="Holiday/Off" maxlength="100"></div>
           <div class="col-md-3 form-group mb-2"><label class="small font-weight-bold mb-1">Catatan</label><input type="text" name="notes" class="form-control form-control-sm" placeholder="Opsional"></div>
           <div class="col-md-2 form-group mb-2"><button class="btn btn-primary btn-sm btn-block" type="submit" style="min-height: 34px;"><i class="fa fa-save mr-1"></i> Simpan</button></div>

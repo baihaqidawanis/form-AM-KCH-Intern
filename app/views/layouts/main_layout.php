@@ -260,7 +260,7 @@
 					if (operationalDayFlag) {
 						var flagLabel = $('<div>').text(operationalDayFlag.label || 'Holiday/Off').html();
 						var flagNotes = operationalDayFlag.notes ? '<div class="small mt-1">' + $('<div>').text(operationalDayFlag.notes).html() + '</div>' : '';
-						$form.prepend('<div class="alert alert-secondary border-secondary shadow-sm mb-3"><strong><i class="fa fa-calendar"></i> ' + flagLabel + '</strong><div>Hari ini ditandai sebagai hari libur/off. Pengisian AM tetap diperbolehkan dan akan diberi shading pada report.</div>' + flagNotes + '</div>');
+						$form.prepend('<div class="alert alert-secondary border-secondary shadow-sm mb-3"><strong><i class="fa fa-calendar"></i> ' + flagLabel + '</strong><div>Hari ini bertanda Holiday/Off. Pengisian AM tetap bisa dilakukan (pakai jadwal lembur 7 jam: S1 06.30&ndash;14.30, S2 14.00&ndash;22.00, S3 21.30&ndash;05.45).</div>' + flagNotes + '</div>');
 					}
 					var $machine = $form.find('[name="mesin"]').first();
 					var action = $form.attr('action') || '';
