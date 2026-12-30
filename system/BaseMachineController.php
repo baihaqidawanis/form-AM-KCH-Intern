@@ -2328,11 +2328,9 @@ abstract class BaseMachineController extends SecureController
 			$reporter_nik = trim((string)($reporter['username'] ?? ''));
 			$reporter_name = trim((string)($reporter['nama'] ?? USER_NAME));
 			$compounding = array('cosmec','fbd_jaw_chuan','fbd_glatt','supermixer','storage_tank','storage_tank_tetrapak','mixing_tank','granulator');
-			$kemas = array('jihcheng','jinsung_1_4','jinsung_5');
-			$wrapping = array('chimei','temach','best_pack','check_weigher','conveyor_sig');
+			$packaging = array('best_pack','check_weigher','chimei','conveyor_sig','jihcheng','jinsung_1_4','jinsung_5','temach');
 			$area_name = in_array($this->machineKey, $compounding, true) ? 'Compounding'
-				: (in_array($this->machineKey, $wrapping, true) ? 'Wrapping & Pack Cartoning'
-					: (in_array($this->machineKey, $kemas, true) ? 'Kemas' : 'Filling'));
+				: (in_array($this->machineKey, $packaging, true) ? 'Packaging' : 'Filling');
 			$line_name = $area_name === 'Compounding' ? 'Compounding' : 'Line A';
 
 			foreach ($parts as $field => $label) {

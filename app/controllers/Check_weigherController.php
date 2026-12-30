@@ -1,5 +1,5 @@
 <?php
-/** Autonomous Maintenance Check Weigher (Wrapping dan Pack Cartoning). */
+/** Autonomous Maintenance Check Weigher (Packaging). */
 class Check_weigherController extends BaseMachineController
 {
 	protected $machineKey = 'check_weigher';

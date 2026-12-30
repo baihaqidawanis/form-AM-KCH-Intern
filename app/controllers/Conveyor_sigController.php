@@ -1,5 +1,5 @@
 <?php
-/** Autonomous Maintenance Conveyor SIG (Wrapping dan Pack Cartoning). */
+/** Autonomous Maintenance Conveyor SIG (Packaging). */
 class Conveyor_sigController extends BaseMachineController
 {
 	protected $machineKey = 'conveyor_sig';
