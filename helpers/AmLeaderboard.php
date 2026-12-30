@@ -13,20 +13,26 @@ class AmLeaderboard
 
 	/**
 	 * Normalisasi filter dari query string.
-	 * period: week|month; week: "YYYY-Www"; month: "YYYY-MM"; area: nama area atau kosong.
-	 * @return array{period:string,start:string,end:string,label:string,value:string,prev:string,next:string,is_current:bool,area:string,page:int}
+	 * period: range|month (week tetap diterima sebagai alias range);
+	 * start/end: "YYYY-MM-DD"; month: "YYYY-MM"; area: nama area atau kosong.
+	 * @return array{period:string,start:string,end:string,label:string,value:string,prev:string,next:string,prev_start:string,prev_end:string,next_start:string,next_end:string,is_current:bool,area:string,page:int}
 	 */
 	public static function resolveFilters(array $query, $today = null)
 	{
 		$tz = new DateTimeZone('Asia/Jakarta');
 		$todayDate = new DateTimeImmutable($today ?: self::operationalToday(), $tz);
 
-		$period = (($query['period'] ?? 'week') === 'month') ? 'month' : 'week';
+		$period = (($query['period'] ?? 'range') === 'month') ? 'month' : 'range';
 		$area = trim((string)($query['area'] ?? ''));
 		if (!in_array($area, AmMachineCatalog::areas(), true)) {
 			$area = '';
 		}
 		$page = max(1, intval($query['page'] ?? 1));
+
+		$prevStart = '';
+		$prevEnd = '';
+		$nextStart = '';
+		$nextEnd = '';
 
 		if ($period === 'month') {
 			$raw = (string)($query['month'] ?? '');
@@ -41,18 +47,54 @@ class AmLeaderboard
 			$label = self::monthName((int)$start->format('n')) . ' ' . $start->format('Y');
 			$isCurrent = $value === $todayDate->format('Y-m');
 		} else {
-			$raw = (string)($query['week'] ?? '');
-			if (preg_match('/^(\d{4})-W(\d{2})$/', $raw, $m) && (int)$m[2] >= 1 && (int)$m[2] <= 53) {
-				$start = $todayDate->setISODate((int)$m[1], (int)$m[2], 1);
+			$rawStart = trim((string)($query['start'] ?? ''));
+			$rawEnd = trim((string)($query['end'] ?? ''));
+			$validStart = preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawStart) === 1;
+			$validEnd = preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawEnd) === 1;
+
+			if ($validStart && $validEnd) {
+				$start = new DateTimeImmutable($rawStart, $tz);
+				$end = new DateTimeImmutable($rawEnd, $tz);
+			} elseif ($validStart) {
+				$start = new DateTimeImmutable($rawStart, $tz);
+				$end = $start->modify('+6 days');
+			} elseif ($validEnd) {
+				$end = new DateTimeImmutable($rawEnd, $tz);
+				$start = $end->modify('-6 days');
 			} else {
-				$start = $todayDate->setISODate((int)$todayDate->format('o'), (int)$todayDate->format('W'), 1);
+				// Kompatibilitas link lama ?week=YYYY-Www; default minggu berjalan (Senin-Minggu).
+				$rawWeek = (string)($query['week'] ?? '');
+				if (preg_match('/^(\d{4})-W(\d{2})$/', $rawWeek, $m) && (int)$m[2] >= 1 && (int)$m[2] <= 53) {
+					$start = $todayDate->setISODate((int)$m[1], (int)$m[2], 1);
+				} else {
+					$start = $todayDate->setISODate((int)$todayDate->format('o'), (int)$todayDate->format('W'), 1);
+				}
+				$end = $start->modify('+6 days');
 			}
-			$end = $start->modify('+6 days');
-			$value = $start->format('o-\WW');
-			$prev = $start->modify('-7 days')->format('o-\WW');
-			$next = $start->modify('+7 days')->format('o-\WW');
-			$label = 'Minggu ke-' . (int)$start->format('W') . ' (' . self::shortDate($start) . ' sampai ' . self::shortDate($end) . ')';
-			$isCurrent = $todayDate >= $start && $todayDate <= $end;
+
+			if ($start > $end) {
+				$tmp = $start;
+				$start = $end;
+				$end = $tmp;
+			}
+
+			$spanDays = (int)$start->diff($end)->days + 1;
+			$prevStart = $start->modify('-' . $spanDays . ' days')->format('Y-m-d');
+			$prevEnd = $end->modify('-' . $spanDays . ' days')->format('Y-m-d');
+			$nextStart = $start->modify('+' . $spanDays . ' days')->format('Y-m-d');
+			$nextEnd = $end->modify('+' . $spanDays . ' days')->format('Y-m-d');
+
+			$value = $start->format('Y-m-d') . '..' . $end->format('Y-m-d');
+			$prev = $prevStart;
+			$next = $nextStart;
+			if ($start->format('Y-m-d') === $end->format('Y-m-d')) {
+				$label = self::shortDate($start) . ' ' . $start->format('Y');
+			} elseif ($start->format('Y') !== $end->format('Y')) {
+				$label = self::shortDate($start) . ' ' . $start->format('Y') . ' – ' . self::shortDate($end) . ' ' . $end->format('Y');
+			} else {
+				$label = self::shortDate($start) . ' – ' . self::shortDate($end) . ' ' . $end->format('Y');
+			}
+			$isCurrent = $end >= $todayDate;
 		}
 
 		return array(
@@ -63,6 +105,10 @@ class AmLeaderboard
 			'value' => $value,
 			'prev' => $prev,
 			'next' => $next,
+			'prev_start' => $prevStart,
+			'prev_end' => $prevEnd,
+			'next_start' => $nextStart,
+			'next_end' => $nextEnd,
 			'is_current' => $isCurrent,
 			'area' => $area,
 			'page' => $page,

@@ -21,12 +21,15 @@ class PackagingProgress
                 ($i === 5 ? 'jinsung_5' : 'jinsung_1_4') => $line,
                 ($i === 5 ? 'temach' : 'chimei') => $i === 5 ? 'Temach' : "Chimei {$chimei[$i]} (JS $i)",
                 'best_pack' => 'Best Pack (non Inkjet) - ' . $line,
+                'check_weigher' => 'Check Weigher ' . $line,
             );
         }
         $bundles['Kemas Ilapak 1'] = array('chimei'=>'Chimei 6A (Ilapak 1)', 'best_pack'=>'Kemas Best Pack - Ilapak 1');
         $bundles['Kemas Ilapak 11'] = array('chimei'=>'Chimei 9A (Ilapak 11)', 'best_pack'=>'Best Pack (non Inkjet) - Ilapak 11');
         $bundles['Kemas Unifill B'] = array('jihcheng'=>'Jihcheng', 'chimei'=>'Chimei 5B (Unifill B)', 'best_pack'=>'Best Pack (non Inkjet) - Unifill B');
-        $bundles['Kemas SIG 6'] = array('chimei'=>'Chimei 1A (SIG 6)', 'best_pack'=>'Kemas Best Pack - SIG 6');
+        $bundles['Kemas SIG 6'] = array('chimei'=>'Chimei 1A (SIG 6)', 'best_pack'=>'Kemas Best Pack - SIG 6', 'conveyor_sig'=>'Conveyor SIG 6');
+        $bundles['Kemas SIG 5'] = array('best_pack'=>'Kemas Best Pack - SIG 5', 'conveyor_sig'=>'Conveyor SIG 5');
+        $bundles['Kemas JOYEA'] = array('best_pack'=>'Kemas Best Pack - Joyea');
 
         $result = array();
         foreach ($bundles as $line => $members) {

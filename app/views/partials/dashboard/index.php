@@ -1453,12 +1453,12 @@ html[data-theme="dark"] .am-pkg-switch-btn.active {
                     ?>
                         <div class="tab-pane fade <?php echo $is_first_active ? 'show active' : ''; ?>" id="am-area-<?php echo $area_index; ?>" role="tabpanel" aria-labelledby="am-area-tab-<?php echo $area_index; ?>"<?php if ($show_pkg_line_toggle) { ?> data-pkg-panel="1"<?php } ?>>
                             <div class="am-matrix-meta">
-                                <span<?php if ($show_pkg_line_toggle) { ?> data-pkg-meta="1" data-meta-machines="<?php echo $escape($machines_meta_text); ?>" data-meta-lines="<?php echo $escape($lines_meta_text); ?>"<?php } ?>><?php echo $escape($machines_meta_text); ?></span>
+                                <span<?php if ($show_pkg_line_toggle) { ?> data-pkg-meta="1" data-meta-machines="<?php echo $escape($machines_meta_text); ?>" data-meta-lines="<?php echo $escape($lines_meta_text); ?>"<?php } ?>><?php echo $escape($show_pkg_line_toggle ? $lines_meta_text : $machines_meta_text); ?></span>
                                 <span class="am-matrix-meta-right">
                                     <?php if ($show_pkg_line_toggle) { ?>
                                         <span class="am-pkg-switch" role="group" aria-label="Tampilan area Packaging">
-                                            <button type="button" class="am-pkg-switch-btn active" data-pkg-mode="machines">By Machine</button>
-                                            <button type="button" class="am-pkg-switch-btn" data-pkg-mode="lines">By Line</button>
+                                            <button type="button" class="am-pkg-switch-btn active" data-pkg-mode="lines">By Line</button>
+                                            <button type="button" class="am-pkg-switch-btn" data-pkg-mode="machines">By Machine</button>
                                         </span>
                                     <?php } ?>
                                     <span class="am-legend">
@@ -1468,12 +1468,16 @@ html[data-theme="dark"] .am-pkg-switch-btn.active {
                                     </span>
                                 </span>
                             </div>
-                            <div class="am-matrix-grid"<?php if ($show_pkg_line_toggle) { ?> data-pkg-view="machines"<?php } ?>>
-                                <?php foreach ($area_cells as $cell) { $render_matrix_cell($cell); } ?>
-                            </div>
                             <?php if ($show_pkg_line_toggle) { ?>
-                                <div class="am-matrix-grid d-none" data-pkg-view="lines">
+                                <div class="am-matrix-grid" data-pkg-view="lines">
                                     <?php foreach ($pkg_cells as $cell) { $render_matrix_cell($cell); } ?>
+                                </div>
+                                <div class="am-matrix-grid d-none" data-pkg-view="machines">
+                                    <?php foreach ($area_cells as $cell) { $render_matrix_cell($cell); } ?>
+                                </div>
+                            <?php } else { ?>
+                                <div class="am-matrix-grid">
+                                    <?php foreach ($area_cells as $cell) { $render_matrix_cell($cell); } ?>
                                 </div>
                             <?php } ?>
                         </div>

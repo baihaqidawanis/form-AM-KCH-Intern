@@ -15,18 +15,31 @@ $e = static fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 $isMonth = $filters['period'] === 'month';
 $lbUrl = static function (array $override = array()) use ($filters, $isMonth) {
 	$params = array('period' => $filters['period']);
-	$params[$isMonth ? 'month' : 'week'] = $filters['value'];
+	if ($isMonth) {
+		$params['month'] = $filters['value'];
+	} else {
+		$params['start'] = $filters['start'];
+		$params['end'] = $filters['end'];
+	}
 	if ($filters['area'] !== '') {
 		$params['area'] = $filters['area'];
 	}
 	foreach ($override as $k => $v) {
 		if ($v === null) { unset($params[$k]); } else { $params[$k] = $v; }
 	}
-	if (isset($params['period']) && $params['period'] === 'month') { unset($params['week']); }
-	if (isset($params['period']) && $params['period'] === 'week') { unset($params['month']); }
+	if (($params['period'] ?? '') === 'month') {
+		unset($params['start'], $params['end'], $params['week']);
+	} else {
+		unset($params['month'], $params['week']);
+	}
 	return get_link('leaderboard?' . http_build_query($params));
 };
-$periodKey = $isMonth ? 'month' : 'week';
+$prevNavParams = $isMonth
+	? array('month' => $filters['prev'], 'page' => null)
+	: array('start' => $filters['prev_start'], 'end' => $filters['prev_end'], 'page' => null);
+$nextNavParams = $isMonth
+	? array('month' => $filters['next'], 'page' => null)
+	: array('start' => $filters['next_start'], 'end' => $filters['next_end'], 'page' => null);
 
 $tints = array(
 	1 => array('gold', '#8A5A00'),
@@ -589,8 +602,8 @@ html[data-theme="dark"] .lb-pagination {
 				<p class="am-lb-sub">Ranking operator berdasarkan jumlah form AM yang diisi &middot; 1 form = 1 poin</p>
 			</div>
 			<div class="lb-seg" role="tablist" aria-label="Periode">
-				<a data-lb-nav href="<?php echo $e($lbUrl(array('period' => 'week', 'week' => null, 'month' => null, 'page' => null))); ?>" class="<?php echo $isMonth ? '' : 'active'; ?>">Mingguan</a>
-				<a data-lb-nav href="<?php echo $e($lbUrl(array('period' => 'month', 'week' => null, 'month' => null, 'page' => null))); ?>" class="<?php echo $isMonth ? 'active' : ''; ?>">Bulanan</a>
+				<a data-lb-nav href="<?php echo $e($lbUrl(array('period' => 'range', 'start' => null, 'end' => null, 'month' => null, 'page' => null))); ?>" class="<?php echo $isMonth ? '' : 'active'; ?>">Date Range</a>
+				<a data-lb-nav href="<?php echo $e($lbUrl(array('period' => 'month', 'start' => null, 'end' => null, 'month' => null, 'page' => null))); ?>" class="<?php echo $isMonth ? 'active' : ''; ?>">Monthly</a>
 			</div>
 		</div>
 
@@ -600,7 +613,7 @@ html[data-theme="dark"] .lb-pagination {
 				<div class="lb-loading-bar" aria-hidden="true"></div>
 				<div class="lb-toolbar">
 					<div class="lb-period-nav">
-						<a data-lb-nav class="lb-nav-btn" href="<?php echo $e($lbUrl(array($periodKey => $filters['prev'], 'page' => null))); ?>" aria-label="Periode sebelumnya" title="Periode sebelumnya">&lsaquo;</a>
+						<a data-lb-nav class="lb-nav-btn" href="<?php echo $e($lbUrl($prevNavParams)); ?>" aria-label="Periode sebelumnya" title="Periode sebelumnya">&lsaquo;</a>
 						<span class="lb-period-label">
 							<?php echo $e($filters['label']); ?>
 							<?php if ($filters['area'] !== ''): ?>
@@ -610,7 +623,7 @@ html[data-theme="dark"] .lb-pagination {
 						<?php if ($filters['is_current']): ?>
 							<span class="lb-nav-btn is-disabled" aria-hidden="true">&rsaquo;</span>
 						<?php else: ?>
-							<a data-lb-nav class="lb-nav-btn" href="<?php echo $e($lbUrl(array($periodKey => $filters['next'], 'page' => null))); ?>" aria-label="Periode berikutnya" title="Periode berikutnya">&rsaquo;</a>
+							<a data-lb-nav class="lb-nav-btn" href="<?php echo $e($lbUrl($nextNavParams)); ?>" aria-label="Periode berikutnya" title="Periode berikutnya">&rsaquo;</a>
 						<?php endif; ?>
 					</div>
 
@@ -625,10 +638,21 @@ html[data-theme="dark"] .lb-pagination {
 								<?php endforeach; ?>
 							</select>
 						</label>
-						<label class="lb-filter">
-							<span><?php echo $isMonth ? 'Bulan' : 'Minggu'; ?></span>
-							<input type="<?php echo $isMonth ? 'month' : 'week'; ?>" name="<?php echo $periodKey; ?>" class="form-control form-control-sm" value="<?php echo $e($filters['value']); ?>" data-lb-autosubmit>
-						</label>
+						<?php if ($isMonth): ?>
+							<label class="lb-filter">
+								<span>Bulan</span>
+								<input type="month" name="month" class="form-control form-control-sm" value="<?php echo $e($filters['value']); ?>" data-lb-autosubmit>
+							</label>
+						<?php else: ?>
+							<label class="lb-filter">
+								<span>Start</span>
+								<input type="date" name="start" class="form-control form-control-sm" value="<?php echo $e($filters['start']); ?>" data-lb-autosubmit>
+							</label>
+							<label class="lb-filter">
+								<span>End</span>
+								<input type="date" name="end" class="form-control form-control-sm" value="<?php echo $e($filters['end']); ?>" data-lb-autosubmit>
+							</label>
+						<?php endif; ?>
 						<noscript><button type="submit" class="btn btn-sm btn-primary">Terapkan</button></noscript>
 					</form>
 				</div>
@@ -642,9 +666,9 @@ html[data-theme="dark"] .lb-pagination {
 							<p class="lb-empty-title">Belum ada form AM pada periode ini</p>
 							<p class="lb-empty-desc">Ranking muncul otomatis begitu ada operator yang isi form AM di rentang <?php echo $e($filters['label']); ?>.</p>
 							<div class="lb-empty-actions">
-								<a data-lb-nav class="btn btn-sm btn-outline-secondary" href="<?php echo $e($lbUrl(array($periodKey => $filters['prev'], 'page' => null))); ?>"><i class="fa fa-angle-left mr-1"></i> Periode Sebelumnya</a>
+								<a data-lb-nav class="btn btn-sm btn-outline-secondary" href="<?php echo $e($lbUrl($prevNavParams)); ?>"><i class="fa fa-angle-left mr-1"></i> Periode Sebelumnya</a>
 								<?php if (!$isMonth): ?>
-									<a data-lb-nav class="btn btn-sm btn-primary" href="<?php echo $e($lbUrl(array('period' => 'month', 'week' => null, 'month' => null, 'page' => null))); ?>">Lihat Rekap Bulanan</a>
+									<a data-lb-nav class="btn btn-sm btn-primary" href="<?php echo $e($lbUrl(array('period' => 'month', 'start' => null, 'end' => null, 'month' => null, 'page' => null))); ?>">Lihat Rekap Bulanan</a>
 								<?php endif; ?>
 							</div>
 						</div>
