@@ -730,6 +730,24 @@ abstract class BaseMachineController extends SecureController
 		// harian seperti Illapak, bukan tiga form yang terpisah.
 		$data->uses_shift = $has_shift_history;
 		$data->status_filter = $status_filter;
+		$data->overtime_days = array();
+		if ($data->uses_shift && !empty($records)) {
+			$op_dates = array();
+			foreach ($records as $rec_row) {
+				$od = !empty($rec_row['operational_date']) ? substr((string)$rec_row['operational_date'], 0, 10) : substr((string)($rec_row['created_at'] ?? ''), 0, 10);
+				if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $od)) { $op_dates[] = $od; }
+			}
+			if (!empty($op_dates)) {
+				$min_od = min($op_dates);
+				$max_od = max($op_dates);
+				try {
+					$cal_rows = $this->GetModel()->where('operational_date', $min_od, '>=')->where('operational_date', $max_od, '<=')->get('operational_calendar') ?: array();
+					$data->overtime_days = OperationalCalendar::flags($min_od, $max_od, $cal_rows);
+				} catch (Throwable $e) {
+					$data->overtime_days = OperationalCalendar::flags($min_od, $max_od, array());
+				}
+			}
+		}
 		// Manager dan QA hanya melihat/review; sembunyikan tombol Add New di semua overview mesin.
 		if (in_array(intval(get_active_user('user_role_id')), array(2, 6), true)) { $this->view->show_header = false; }
 		return $this->render_view($data->uses_shift ? 'machine_shift_list.php' : "$table/list2.php", $data);
@@ -1279,10 +1297,12 @@ abstract class BaseMachineController extends SecureController
 			$flags = OperationalCalendar::flags($today, $today, $calendarRow ? array($calendarRow) : array());
 			$this->view->operational_day_flag = $flags[$today] ?? null;
 		} catch (Throwable $e) { $this->view->operational_day_flag = null; }
+		$is_overtime_today = !empty($this->view->operational_day_flag);
 		$off_shift = ShiftWindow::normalize($formdata['shift'] ?? ($this->request->shift ?? '1'));
-		$this->view->off_schedule = ShiftWindow::isOutside($off_shift, datetime_now(), $today) ? array(
+		$this->view->off_schedule = ShiftWindow::isOutside($off_shift, datetime_now(), $today, $is_overtime_today) ? array(
 			'shift' => $off_shift,
-			'window' => ShiftWindow::label($off_shift, $today),
+			'window' => ShiftWindow::label($off_shift, $today, $is_overtime_today),
+			'overtime' => $is_overtime_today,
 			'checked' => !empty($formdata['machine_off']),
 			'reason' => is_string($formdata['machine_off_reason'] ?? null) ? $formdata['machine_off_reason'] : '',
 		) : null;

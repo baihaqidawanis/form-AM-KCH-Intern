@@ -5,6 +5,7 @@ $records = $d->records;
 $part_fields = $d->part_fields;
 $can_delete_reports = !empty($d->can_delete_reports);
 $bulk_delete_url = $d->bulk_delete_url;
+$overtime_days = is_array($d->overtime_days ?? null) ? $d->overtime_days : array();
 $groups = array();
 foreach ($records as $row) {
   $date = !empty($row['operational_date']) ? $row['operational_date'] : substr($row['created_at'], 0, 10);
@@ -77,7 +78,9 @@ foreach ($records as $row) {
           $shift_val = !empty($row['shift']) ? $row['shift'] : '1';
           $shift_clean = preg_replace('/^shift\s*/i', '', trim((string)$shift_val));
           $shifts[] = $shift_clean ?: '1';
-          if (!$is_off_row && ShiftWindow::isOutside($shift_clean, $row['created_at'] ?? null, $row['operational_date'] ?? $report['date'])) {
+          $op_day_key = substr((string)($row['operational_date'] ?? $report['date']), 0, 10);
+          $is_overtime_day = !empty($overtime_days[$op_day_key]);
+          if (!$is_off_row && ShiftWindow::isOutside($shift_clean, $row['created_at'] ?? null, $op_day_key, $is_overtime_day)) {
             $late_shifts[] = array('shift' => $shift_clean ?: '1', 'time' => (new DateTimeImmutable((string)$row['created_at'], new DateTimeZone('Asia/Jakarta')))->format('H:i'));
           }
           $off_badges .= ShiftWindow::offBadge($row, 'S' . ($shift_clean ?: '1') . ' · ');

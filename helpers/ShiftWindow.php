@@ -12,17 +12,29 @@ final class ShiftWindow
 	private const OFF_RECORD_PREFIX = 'Mesin OFF (Tidak Beroperasi)';
 	private const OFF_REASON_MAX = 180;
 
-	/** @return array{0:DateTimeImmutable,1:DateTimeImmutable}|null */
-	private static function bounds($shift, $operationalDate)
+	/**
+	 * Rentang jam shift.
+	 * Hari kerja normal (8 jam): S1 06:30-15:15, S2 15:00-22:45, S3 22:30-06:45.
+	 * Hari lembur / Holiday/Off (7 jam, 1 jam lebih cepat): S1 06:30-14:30, S2 14:00-22:00, S3 21:30-05:45.
+	 * @return array{0:DateTimeImmutable,1:DateTimeImmutable}|null
+	 */
+	private static function bounds($shift, $operationalDate, $isOvertime = false)
 	{
 		$tz = new DateTimeZone('Asia/Jakarta');
 		$date = new DateTimeImmutable((string)$operationalDate, $tz);
 		$day = $date->format('Y-m-d');
-		$windows = array(
-			'1' => array($day . ' 06:30:00', $day . ' 15:15:00'),
-			'2' => array($day . ' 15:00:00', $day . ' 22:45:00'),
-			'3' => array($day . ' 22:30:00', $date->modify('+1 day')->format('Y-m-d') . ' 06:45:00'),
-		);
+		$nextDay = $date->modify('+1 day')->format('Y-m-d');
+		$windows = $isOvertime
+			? array(
+				'1' => array($day . ' 06:30:00', $day . ' 14:30:00'),
+				'2' => array($day . ' 14:00:00', $day . ' 22:00:00'),
+				'3' => array($day . ' 21:30:00', $nextDay . ' 05:45:00'),
+			)
+			: array(
+				'1' => array($day . ' 06:30:00', $day . ' 15:15:00'),
+				'2' => array($day . ' 15:00:00', $day . ' 22:45:00'),
+				'3' => array($day . ' 22:30:00', $nextDay . ' 06:45:00'),
+			);
 		$shift = self::normalize($shift);
 		if (!isset($windows[$shift])) { return null; }
 		return array(new DateTimeImmutable($windows[$shift][0], $tz), new DateTimeImmutable($windows[$shift][1], $tz));
@@ -34,21 +46,21 @@ final class ShiftWindow
 	}
 
 	/** Apakah waktu pengisian berada di luar jam shift-nya? */
-	public static function isOutside($shift, $createdAt, $operationalDate = null)
+	public static function isOutside($shift, $createdAt, $operationalDate = null, $isOvertime = false)
 	{
 		if (empty($createdAt)) { return false; }
 		try {
-			$bounds = self::bounds($shift, $operationalDate ?: substr((string)$createdAt, 0, 10));
+			$bounds = self::bounds($shift, $operationalDate ?: substr((string)$createdAt, 0, 10), (bool)$isOvertime);
 			if (!$bounds) { return false; }
 			$submittedAt = new DateTimeImmutable((string)$createdAt, new DateTimeZone('Asia/Jakarta'));
 			return $submittedAt < $bounds[0] || $submittedAt > $bounds[1];
 		} catch (Throwable $e) { return false; }
 	}
 
-	/** Contoh: "15.00-22.45". */
-	public static function label($shift, $operationalDate)
+	/** Contoh: "15.00-22.45" atau "14.00-22.00" (hari lembur). */
+	public static function label($shift, $operationalDate, $isOvertime = false)
 	{
-		try { $bounds = self::bounds($shift, $operationalDate); } catch (Throwable $e) { $bounds = null; }
+		try { $bounds = self::bounds($shift, $operationalDate, (bool)$isOvertime); } catch (Throwable $e) { $bounds = null; }
 		return $bounds ? $bounds[0]->format('H.i') . '-' . $bounds[1]->format('H.i') : '';
 	}
 
