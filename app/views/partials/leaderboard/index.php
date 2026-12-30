@@ -586,7 +586,7 @@ html[data-theme="dark"] .lb-pagination {
 		<div class="am-lb-head">
 			<div>
 				<h1 class="am-lb-title">Leaderboard AM</h1>
-				<p class="am-lb-sub">Peringkat pelaksana berdasarkan jumlah form AM yang diisi &middot; 1 form = 1 poin</p>
+				<p class="am-lb-sub">Ranking operator berdasarkan jumlah form AM yang diisi &middot; 1 form = 1 poin</p>
 			</div>
 			<div class="lb-seg" role="tablist" aria-label="Periode">
 				<a data-lb-nav href="<?php echo $e($lbUrl(array('period' => 'week', 'week' => null, 'month' => null, 'page' => null))); ?>" class="<?php echo $isMonth ? '' : 'active'; ?>">Mingguan</a>
@@ -640,7 +640,7 @@ html[data-theme="dark"] .lb-pagination {
 						<div class="lb-empty">
 							<div class="lb-empty-icon"><i class="fa fa-trophy"></i></div>
 							<p class="lb-empty-title">Belum ada form AM pada periode ini</p>
-							<p class="lb-empty-desc">Peringkat akan muncul otomatis setelah ada pelaksana yang mengisi form AM pada rentang <?php echo $e($filters['label']); ?>.</p>
+							<p class="lb-empty-desc">Ranking muncul otomatis begitu ada operator yang isi form AM di rentang <?php echo $e($filters['label']); ?>.</p>
 							<div class="lb-empty-actions">
 								<a data-lb-nav class="btn btn-sm btn-outline-secondary" href="<?php echo $e($lbUrl(array($periodKey => $filters['prev'], 'page' => null))); ?>"><i class="fa fa-angle-left mr-1"></i> Periode Sebelumnya</a>
 								<?php if (!$isMonth): ?>
@@ -693,7 +693,7 @@ html[data-theme="dark"] .lb-pagination {
 			<aside class="lb-side">
 				<div class="lb-surface">
 					<div class="lb-side-section">
-						<div class="lb-eyebrow">Posisi Anda</div>
+						<div class="lb-eyebrow">Your Rank</div>
 						<?php if ($self !== null): ?>
 							<div class="lb-self-card">
 								<div class="lb-self-top">
@@ -701,7 +701,7 @@ html[data-theme="dark"] .lb-pagination {
 									<span class="lb-self-pts"><?php echo (int)$self['points']; ?> poin</span>
 								</div>
 								<div class="lb-self-meta">
-									Dari <?php echo $totalUsers; ?> pelaksana aktif &middot; <?php echo (int)$self['machines']; ?> jenis mesin
+									Dari <?php echo $totalUsers; ?> operator aktif &middot; <?php echo (int)$self['machines']; ?> jenis mesin
 								</div>
 							</div>
 						<?php else: ?>
@@ -715,14 +715,14 @@ html[data-theme="dark"] .lb-pagination {
 					</div>
 
 					<div class="lb-side-section">
-						<div class="lb-eyebrow">Ringkasan Periode</div>
+						<div class="lb-eyebrow">Period Summary</div>
 						<div class="lb-stat-rows">
 							<div class="lb-stat-row">
-								<span>Total pelaksana</span>
+								<span>Total operator</span>
 								<strong><?php echo $totalUsers; ?> orang</strong>
 							</div>
 							<div class="lb-stat-row">
-								<span>Total formulir</span>
+								<span>Total form AM</span>
 								<strong><?php echo $totalPoints; ?> form</strong>
 							</div>
 							<div class="lb-stat-row">
@@ -737,9 +737,9 @@ html[data-theme="dark"] .lb-pagination {
 					</div>
 
 					<div class="lb-side-section">
-						<div class="lb-eyebrow">Aturan Poin</div>
+						<div class="lb-eyebrow">Scoring Rules</div>
 						<p class="lb-rule-note">
-							Setiap formulir AM yang tersimpan bernilai <strong>1 poin</strong> untuk akun pengisinya. Jika poin sama, peringkat dinyatakan setara (1, 2, 2, 4).
+							Setiap form AM yang diisi (status beroperasi) dapat <strong>1 poin</strong>. Catatan <strong>Mesin OFF</strong> tidak dihitung poin. Kalau poin sama, ranking disamakan (1, 2, 2, 4).
 						</p>
 					</div>
 				</div>

@@ -285,9 +285,9 @@ class CheckSheetSpreadsheetExporter
                         $sheet->setCellValue($col . $row, 'TO');
                         self::applyStyle($sheet, $col . $row, ['font' => ['bold' => true, 'size' => 7], 'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER], 'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FFE9ECEF']], 'borders' => self::thinBorders()]);
                     } elseif (isset($d['deactivated_days'][$day])) {
-                        $sheet->setCellValue($col . $row, self::symbol('deactive'));
+                        $sheet->setCellValue($col . $row, 'OFF');
                         self::applyStyle($sheet, $col . $row, [
-                            'font'      => ['size' => 8],
+                            'font'      => ['bold' => true, 'size' => 7, 'color' => ['argb' => 'FF856404']],
                             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER,
                                             'vertical'   => Alignment::VERTICAL_CENTER],
                             'fill'      => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FFFFF2CC']],
@@ -297,17 +297,22 @@ class CheckSheetSpreadsheetExporter
                         $entries = $displayChecks[$field][$day] ?? [];
                         $value   = '';
                         $notApplicable = isset($part['other_version_shifts'][$day][(string)$shift]) || (is_array($schedule) && !in_array((string)$shift, $schedule, true));
-                        if (!$notApplicable) { $value = $entries[(string)$shift] ?? ((string)$shift === '1' ? ($entries['__default__'] ?? '') : ''); }
-                        $symbol = $notApplicable ? self::symbol('deactive') : ($value === 'NOK' ? self::symbol('nok') : ($value === 'ON_PROCESS_RED_TAG' ? self::symbol('process') : ($value === 'OK' ? self::symbol('ok') : '')));
+                        $isOpOff = !$notApplicable && !empty($d['operator_off_shifts'][$day][(string)$shift]);
+                        if (!$notApplicable && !$isOpOff) { $value = $entries[(string)$shift] ?? ((string)$shift === '1' ? ($entries['__default__'] ?? '') : ''); }
+                        $symbol = $notApplicable ? self::symbol('deactive') : ($isOpOff ? 'OFF' : ($value === 'NOK' ? self::symbol('nok') : ($value === 'ON_PROCESS_RED_TAG' ? self::symbol('process') : ($value === 'OK' ? self::symbol('ok') : ''))));
                         $isNok  = ($value === 'NOK');
                         $sheet->setCellValue($col . $row, $symbol);
-                        self::applyStyle($sheet, $col . $row, [
-                            'font'      => ['bold' => $isNok, 'size' => 8,
-                                            'color' => ['argb' => $isNok ? 'FFCC0000' : self::COLOR_BLACK]],
+                        $cellStyle = [
+                            'font'      => ['bold' => ($isNok || $isOpOff), 'size' => $isOpOff ? 7 : 8,
+                                            'color' => ['argb' => $isNok ? 'FFCC0000' : ($isOpOff ? 'FF475569' : self::COLOR_BLACK)]],
                             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER,
                                             'vertical'   => Alignment::VERTICAL_CENTER],
                             'borders'   => self::thinBorders(),
-                        ]);
+                        ];
+                        if ($isOpOff) {
+                            $cellStyle['fill'] = ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FFF1F5F9']];
+                        }
+                        self::applyStyle($sheet, $col . $row, $cellStyle);
                     }
                     if (isset($d['holiday_days'][$day]) && !$isTakenOut && !isset($d['deactivated_days'][$day])) {
                         self::applyStyle($sheet, $col . $row, ['fill'=>['fillType'=>Fill::FILL_SOLID, 'startColor'=>['argb'=>'FFE2E3E5']]]);
@@ -358,14 +363,18 @@ class CheckSheetSpreadsheetExporter
         $sheet->mergeCells('A' . $row . ':H' . $row);
         foreach ($days as $i => $day) {
             $col = self::colLetter(8 + $i);
-            if (isset($d['holiday_days'][$day]) && !isset($d['deactivated_days'][$day])) self::applyStyle($sheet, $col . $row, ['fill'=>['fillType'=>Fill::FILL_SOLID, 'startColor'=>['argb'=>'FFE2E3E5']]]);
+            $isDeactive = isset($d['deactivated_days'][$day]);
+            if ($isDeactive) self::applyStyle($sheet, $col . $row, ['fill'=>['fillType'=>Fill::FILL_SOLID, 'startColor'=>['argb'=>'FFFFF2CC']]]);
+            elseif (isset($d['holiday_days'][$day])) self::applyStyle($sheet, $col . $row, ['fill'=>['fillType'=>Fill::FILL_SOLID, 'startColor'=>['argb'=>'FFE2E3E5']]]);
             $pinfo = $d['daily_paraf'][$day] ?? null;
-            $hasParaf = !isset($d['deactivated_days'][$day]) && $pinfo && is_valid_base64_png_data_uri($pinfo['paraf_image'] ?? null);
-            $val = isset($d['deactivated_days'][$day]) ? 'DEAKTIF' : ($pinfo ? ($pinfo['full_name'] ?? $pinfo['user_create']) . PHP_EOL . ($pinfo['submitted_date'] ?? '') . PHP_EOL . ($pinfo['submitted_time'] ?? '') : '');
+            $hasParaf = $pinfo && is_valid_base64_png_data_uri($pinfo['paraf_image'] ?? null);
+            $val = $pinfo
+                ? (($pinfo['full_name'] ?? $pinfo['user_create']) . PHP_EOL . ($pinfo['submitted_date'] ?? '') . PHP_EOL . ($pinfo['submitted_time'] ?? ''))
+                : ($isDeactive ? 'OFF' : '');
             if ($hasParaf) $val = PHP_EOL . PHP_EOL . PHP_EOL . $val;
             $sheet->setCellValueExplicit($col . $row, $val, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
             self::applyStyle($sheet, $col . $row, array_replace_recursive($bStyle, ['font' => ['size' => 6], 'alignment' => $centerAlign + ['wrapText' => true]]));
-            if ($pinfo && !isset($d['deactivated_days'][$day])) {
+            if ($pinfo) {
                 $text = new \PhpOffice\PhpSpreadsheet\RichText\RichText();
                 if ($hasParaf) $text->createText(PHP_EOL . PHP_EOL . PHP_EOL);
                 $text->createTextRun((string)($pinfo['full_name'] ?? $pinfo['user_create']))->getFont()->setSize(6)->setBold(true);
@@ -414,7 +423,7 @@ class CheckSheetSpreadsheetExporter
         $row++;
 
         if (!empty($d['machine_off_notes'])) {
-            $notes = ['Catatan Mesin OFF (pengisian di luar jam shift):'];
+            $notes = ['Catatan Mesin OFF:'];
             foreach ($d['machine_off_notes'] as $record) {
                 $notes[] = '- ' . date('d/m/Y', strtotime($record['date'])) . ' Shift ' . $record['shift']
                     . ' - ' . $record['note'] . ' - Oleh: ' . $record['user_create'];

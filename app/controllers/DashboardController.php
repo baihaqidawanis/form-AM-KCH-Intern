@@ -48,12 +48,16 @@ class DashboardController extends SecureController{
 			$area = str_replace("'", "''", $machine['area']);
 			$label = str_replace("'", "''", $machine['label']);
 
-			$whereClause = '';
+			$notOffSql = 'NOT (' . ShiftWindow::offRecordSqlCondition('f') . ')';
 			if($startDate !== null){
 				$whereClause = "
-				WHERE COALESCE(f.operational_date, DATE(f.created_at)) >= ?
-					OR (f.approval IS NULL AND k.id_am IS NOT NULL)";
+				WHERE {$notOffSql}
+					AND (COALESCE(f.operational_date, DATE(f.created_at)) >= ?
+					OR (f.approval IS NULL AND k.id_am IS NOT NULL))";
 				$params[] = $startDate;
+			} else {
+				$whereClause = "
+				WHERE {$notOffSql}";
 			}
 
 			$branches[] = "

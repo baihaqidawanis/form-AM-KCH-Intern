@@ -382,9 +382,10 @@ if (!function_exists('get_period_image_src')) {
               $is_deactive = isset($d['deactivated_days'][$day]); $is_holiday = isset($d['holiday_days'][$day]); $cell_val = ''; $c = ''; $cell_style = $is_holiday ? 'background:#e2e3e5 !important; text-align:center;' : '';
               if (isset($part['other_version_shifts'][$day][(string)$curr_shift])) { $cell_val = '&mdash;'; $c = 'mark-na'; }
               elseif ($is_to) { $cell_val = 'TO'; $c = 'mark-to'; $cell_style = 'background:#e9ecef !important; text-align:center;'; }
-              elseif ($is_deactive) { $cell_val = '&mdash;'; $c = 'mark-deactive'; $cell_style = 'background:#fff3cd !important; text-align:center;'; }
+              elseif ($is_deactive) { $cell_val = 'OFF'; $c = 'mark-deactive'; $cell_style = 'background:#fff3cd !important; color:#856404; font-weight:bold; font-size:6.5px; text-align:center;'; }
               elseif (isset($part['override_shifts'][$day][(string)$curr_shift])) { $cell_val = 'OVR'; $c = 'mark-ovr'; $cell_style = 'background:#eef2ff !important; text-align:center;'; }
               elseif (is_array($schedule) && !in_array((string)$curr_shift, $schedule, true)) { $cell_val = '&mdash;'; $c = 'mark-na'; }
+              elseif (!empty($d['operator_off_shifts'][$day][(string)$curr_shift])) { $cell_val = 'OFF'; $c = 'mark-na'; $cell_style = 'background:#f1f5f9 !important; color:#475569; font-weight:bold; font-size:6.5px; text-align:center;'; }
               else { $value = $entries[(string)$curr_shift] ?? ((string)$curr_shift === '1' ? ($entries['__default__'] ?? '') : ''); if ($value !== '') { if ($value === 'NOK') { $c = 'mark-nok'; $cell_val = '&times;'; } elseif ($value === 'ON_PROCESS_RED_TAG') { $c = 'mark-process'; $cell_val = '&bull;'; } elseif ($value === 'N/A') { $c = 'mark-na'; $cell_val = 'N/A'; } else { $c = 'mark-ok'; $cell_val = '&radic;'; } } }
             ?><td class="day" style="<?php echo $cell_style; ?>"><span class="<?php echo $c; ?>"><?php echo $cell_val; ?></span></td><?php } ?>
           </tr>
@@ -399,10 +400,8 @@ if (!function_exists('get_period_image_src')) {
           $pinfo = $d['daily_paraf'][$day] ?? null;
           $export_paraf = $pinfo ? CheckSheetParaf::forExport($pinfo['paraf_image'] ?? null) : null;
         ?>
-          <td class="day" style="<?php echo $is_deactive ? 'background:#fff3cd !important; text-align:center; font-size:6px; color:#856404; font-weight:bold;' : ($is_holiday ? 'background:#e2e3e5 !important; text-align:center; vertical-align:middle; padding:0;' : 'text-align:center; vertical-align:middle; padding:0;'); ?>">
-            <?php if ($is_deactive) { ?>
-              DEAKTIF
-            <?php } elseif ($pinfo) { ?>
+          <td class="day" style="<?php echo $is_deactive ? 'background:#fff3cd !important; text-align:center; vertical-align:middle; padding:0;' : ($is_holiday ? 'background:#e2e3e5 !important; text-align:center; vertical-align:middle; padding:0;' : 'text-align:center; vertical-align:middle; padding:0;'); ?>">
+            <?php if ($pinfo) { ?>
               <?php if ($export_paraf) { ?>
                 <img class="paraf-image" src="<?php echo htmlspecialchars($export_paraf, ENT_QUOTES, 'UTF-8'); ?>" alt="Paraf" title="<?php echo htmlspecialchars($pinfo['tooltip'] ?? $pinfo['user_create']); ?>">
               <?php } ?>
@@ -410,6 +409,8 @@ if (!function_exists('get_period_image_src')) {
               <?php if (!empty($pinfo['submitted_date']) || !empty($pinfo['submitted_time'])) { ?>
                 <div class="paraf-time"><?php echo htmlspecialchars($pinfo['submitted_date'] ?? ''); ?><br><?php echo htmlspecialchars($pinfo['submitted_time'] ?? ''); ?></div>
               <?php } ?>
+            <?php } elseif ($is_deactive) { ?>
+              <span style="font-size:6px; color:#856404; font-weight:bold;">OFF</span>
             <?php } ?>
           </td>
         <?php } ?>
@@ -418,7 +419,7 @@ if (!function_exists('get_period_image_src')) {
     </table>
     <table style="width:100%; margin-top:2px; border:none;">
       <tr>
-        <td style="border:none; text-align:left; font-size:6.8px; padding:0;"><strong>Keterangan:</strong> (&radic;) OK &nbsp;|&nbsp; (&times;) NOK &nbsp;|&nbsp; (&bull;) On Process RTWT Mesin &nbsp;|&nbsp; N/A: Tidak berlaku &nbsp;|&nbsp; <span style="background:#eef2ff; color:#334d8f; padding:0 3px; font-weight:bold;">OVR: Override unit</span> &nbsp;|&nbsp; <span style="background:#e9ecef; color:#495057; padding:0 3px; font-weight:bold;">TO: Part Taken Out</span> &nbsp;|&nbsp; <span style="background:#fff3cd; color:#856404; padding:0 3px; font-weight:bold;">(&mdash;) Deaktivasi Mesin</span> &nbsp;|&nbsp; <span style="background:#e2e3e5; padding:0 3px; font-weight:bold;">OFF: Holiday/Off (tetap dapat diisi)</span> &nbsp;|&nbsp; (&mdash;) Shift belum berlaku / versi part tidak digunakan</td>
+        <td style="border:none; text-align:left; font-size:6.8px; padding:0;"><strong>Keterangan:</strong> (&radic;) OK &nbsp;|&nbsp; (&times;) NOK &nbsp;|&nbsp; (&bull;) On Process RTWT Mesin &nbsp;|&nbsp; N/A: Tidak berlaku &nbsp;|&nbsp; <span style="background:#eef2ff; color:#334d8f; padding:0 3px; font-weight:bold;">OVR: Override unit</span> &nbsp;|&nbsp; <span style="background:#e9ecef; color:#495057; padding:0 3px; font-weight:bold;">TO: Part Taken Out</span> &nbsp;|&nbsp; <span style="background:#f1f5f9; color:#475569; padding:0 3px; font-weight:bold;">OFF: Mesin OFF</span> &nbsp;|&nbsp; <span style="background:#fff3cd; color:#856404; padding:0 3px; font-weight:bold;">OFF (kuning): Deaktivasi Mesin</span> &nbsp;|&nbsp; <span style="background:#e2e3e5; padding:0 3px; font-weight:bold;">Holiday/Off</span> &nbsp;|&nbsp; (&mdash;) Shift tidak dijadwalkan</td>
         <td style="border:none; text-align:right; font-size:6.8px; padding:0;">CR-PR-PR-1203.00 (26 Jan 2026)<br>Halaman : 1/1</td>
       </tr>
       <tr>
@@ -429,7 +430,7 @@ if (!function_exists('get_period_image_src')) {
             foreach ($d['machine_off_notes'] as $on) {
               $off_items[] = date('d/m', strtotime($on['date'])) . ' S' . htmlspecialchars($on['shift']) . ' - ' . htmlspecialchars($on['note']) . ' (' . htmlspecialchars($on['user_create']) . ')';
             }
-            echo ' &nbsp;|&nbsp; <span style="font-style:normal;"><b>Diisi di luar jam shift:</b> ' . implode('; ', $off_items) . '</span>';
+            echo ' &nbsp;|&nbsp; <span style="font-style:normal;"><b>Catatan Mesin OFF:</b> ' . implode('; ', $off_items) . '</span>';
           } ?></td>
       </tr>
     </table>

@@ -1,14 +1,16 @@
 <?php
 
 /**
- * Jam shift dan catatan "Mesin OFF" untuk pengisian di luar jam shift.
- * Dipakai bersama oleh form isian, overview, report, dan export.
+ * Jam shift dan status/catatan "Mesin OFF" untuk form AM.
+ * Dipakai bersama oleh form isian, overview, report, Dashboard, Leaderboard, dan export.
  */
 final class ShiftWindow
 {
-	/** Penanda pada kolom `kendala` di tabel form; isi lama tanpa penanda ini diabaikan. */
+	/** Penanda catatan lama untuk pengisian di luar jam shift. */
 	private const OFF_PREFIX = 'Mesin OFF';
-	private const OFF_REASON_MAX = 200;
+	/** Penanda khusus untuk record Mesin OFF murni dari operator (tanpa checklist part). */
+	private const OFF_RECORD_PREFIX = 'Mesin OFF (Tidak Beroperasi)';
+	private const OFF_REASON_MAX = 180;
 
 	/** @return array{0:DateTimeImmutable,1:DateTimeImmutable}|null */
 	private static function bounds($shift, $operationalDate)
@@ -50,18 +52,59 @@ final class ShiftWindow
 		return $bounds ? $bounds[0]->format('H.i') . '-' . $bounds[1]->format('H.i') : '';
 	}
 
-	/** Catatan yang disimpan bila pengisi menandai mesin OFF. */
+	private static function cleanReason($reason)
+	{
+		$clean = trim((string)preg_replace('/[[:cntrl:]\s]+/u', ' ', is_string($reason) ? $reason : ''));
+		return mb_substr($clean, 0, self::OFF_REASON_MAX);
+	}
+
+	/** Catatan yang disimpan bila pengisi menandai mesin OFF saat isi di luar jam shift. */
 	public static function composeOffNote($reason)
 	{
-		$reason = trim((string)preg_replace('/[[:cntrl:]\s]+/u', ' ', is_string($reason) ? $reason : ''));
-		$reason = mb_substr($reason, 0, self::OFF_REASON_MAX);
+		$reason = self::cleanReason($reason);
 		return self::OFF_PREFIX . ($reason !== '' ? ': ' . $reason : '');
 	}
 
-	/** Catatan Mesin OFF milik satu form, atau string kosong. */
+	/** Penanda yang disimpan untuk record Mesin OFF murni oleh operator (tanpa checklist). */
+	public static function composeOffRecord($reason)
+	{
+		$reason = self::cleanReason($reason);
+		return self::OFF_RECORD_PREFIX . ($reason !== '' ? ': ' . $reason : '');
+	}
+
+	/** True jika baris ini adalah record Mesin OFF murni (mesin tidak jalan di shift tsb). */
+	public static function isOffRecord($row)
+	{
+		$note = trim((string)(is_array($row) ? ($row['kendala'] ?? '') : $row));
+		return $note === self::OFF_RECORD_PREFIX || strpos($note, self::OFF_RECORD_PREFIX . ': ') === 0;
+	}
+
+	/** Ekstrak alasan dari record Mesin OFF murni. */
+	public static function offReason($row)
+	{
+		$note = trim((string)(is_array($row) ? ($row['kendala'] ?? '') : $row));
+		$prefix = self::OFF_RECORD_PREFIX . ': ';
+		if (strpos($note, $prefix) === 0) {
+			return trim(substr($note, strlen($prefix)));
+		}
+		return '';
+	}
+
+	/** Predikat SQL untuk mendeteksi record Mesin OFF murni (untuk Leaderboard & Dashboard). */
+	public static function offRecordSqlCondition($alias = 'f')
+	{
+		$col = $alias !== '' ? ($alias . '.kendala') : 'kendala';
+		return "COALESCE({$col}, '') LIKE '" . self::OFF_RECORD_PREFIX . "%'";
+	}
+
+	/** Catatan Mesin OFF milik satu form (baik OFF murni maupun catatan di luar jam shift). */
 	public static function offNote($row)
 	{
 		$note = trim((string)($row['kendala'] ?? ''));
+		if (self::isOffRecord($note)) {
+			$reason = self::offReason($note);
+			return self::OFF_PREFIX . ($reason !== '' ? ': ' . $reason : '');
+		}
 		return ($note === self::OFF_PREFIX || strpos($note, self::OFF_PREFIX . ': ') === 0) ? $note : '';
 	}
 

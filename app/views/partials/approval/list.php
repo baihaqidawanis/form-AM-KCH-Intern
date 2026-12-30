@@ -657,19 +657,19 @@ html[data-theme="dark"] table.ap-table td a.ap-btn-approve:hover { background: #
     <div class="container-fluid">
         <div class="am-ap-head">
             <div>
-                <h1 class="am-ap-title">Approval AM</h1>
+                <h1 class="am-ap-title">Approval Queue</h1>
                 <p class="am-ap-sub">
-                    <span>Antrean persetujuan laporan Autonomous Maintenance</span>
+                    <span>Antrean approval form AM lintas area</span>
                     <?php if (intval($summary['pending_total']) > 0) { ?>
                         <span class="am-ap-sub-sep">&middot;</span>
-                        <span><strong><?php echo intval($summary['pending_total']); ?></strong> menunggu approval</span>
+                        <span><strong><?php echo intval($summary['pending_total']); ?></strong> pending approval</span>
                         <?php if (intval($summary['overdue_total']) > 0) { ?>
                             <span class="am-ap-sub-sep">&middot;</span>
-                            <span class="am-ap-sub-overdue"><?php echo intval($summary['overdue_total']); ?> lewat 24 jam</span>
+                            <span class="am-ap-sub-overdue"><?php echo intval($summary['overdue_total']); ?> overdue (&gt;24h)</span>
                         <?php } ?>
                     <?php } else { ?>
                         <span class="am-ap-sub-sep">&middot;</span>
-                        <span class="am-ap-sub-ok">Semua laporan sudah disetujui</span>
+                        <span class="am-ap-sub-ok">Semua form sudah approved</span>
                     <?php } ?>
                 </p>
             </div>
@@ -677,12 +677,12 @@ html[data-theme="dark"] table.ap-table td a.ap-btn-approve:hover { background: #
                 <a href="<?php print_link($apQuery(array('tab' => 'pending', 'page' => 1))); ?>"
                    class="<?php echo $filters['tab'] === 'pending' ? 'active' : ''; ?>"
                    data-ap-nav="1">
-                    Menunggu <span class="ap-seg-count"><?php echo intval($summary['pending_total']); ?></span>
+                    Pending <span class="ap-seg-count"><?php echo intval($summary['pending_total']); ?></span>
                 </a>
                 <a href="<?php print_link($apQuery(array('tab' => 'approved', 'condition' => ($filters['condition'] === 'overdue' ? '' : $filters['condition']), 'page' => 1))); ?>"
                    class="<?php echo $filters['tab'] === 'approved' ? 'active' : ''; ?>"
                    data-ap-nav="1">
-                    Disetujui <span class="ap-seg-count"><?php echo intval($summary['approved_total']); ?></span>
+                    Approved <span class="ap-seg-count"><?php echo intval($summary['approved_total']); ?></span>
                 </a>
                 <a href="<?php print_link($apQuery(array('tab' => 'all', 'page' => 1))); ?>"
                    class="<?php echo $filters['tab'] === 'all' ? 'active' : ''; ?>"
@@ -761,7 +761,7 @@ html[data-theme="dark"] table.ap-table td a.ap-btn-approve:hover { background: #
                             <option value="">Semua Kondisi</option>
                             <option value="nok" <?php echo $filters['condition'] === 'nok' ? 'selected' : ''; ?>>Ada NOK</option>
                             <?php if ($filters['tab'] !== 'approved') { ?>
-                                <option value="overdue" <?php echo $filters['condition'] === 'overdue' ? 'selected' : ''; ?>>Lewat 24 Jam</option>
+                                <option value="overdue" <?php echo $filters['condition'] === 'overdue' ? 'selected' : ''; ?>>Overdue (&gt;24h)</option>
                             <?php } ?>
                             <option value="ok" <?php echo $filters['condition'] === 'ok' ? 'selected' : ''; ?>>Tanpa NOK (OK)</option>
                         </select>
@@ -803,12 +803,12 @@ html[data-theme="dark"] table.ap-table td a.ap-btn-approve:hover { background: #
                     <i class="fa fa-check-circle"></i>
                     <p class="ap-empty-title">
                         <?php echo $filters['tab'] === 'pending' && !$hasActiveFilters
-                            ? 'Tidak ada laporan yang menunggu approval'
-                            : 'Tidak ada laporan yang sesuai dengan filter'; ?>
+                            ? 'Tidak ada form yang pending approval'
+                            : 'Tidak ada form yang sesuai dengan filter'; ?>
                     </p>
                     <p class="ap-empty-sub">
                         <?php echo $filters['tab'] === 'pending' && !$hasActiveFilters
-                            ? 'Seluruh laporan Autonomous Maintenance sudah ditinjau dan disetujui.'
+                            ? 'Semua form AM sudah direview dan approved.'
                             : 'Coba ubah filter area, mesin, kondisi, atau rentang tanggal.'; ?>
                     </p>
                 </div>
@@ -865,7 +865,7 @@ html[data-theme="dark"] table.ap-table td a.ap-btn-approve:hover { background: #
                                     </td>
                                     <td>
                                         <?php if ($isPending) { ?>
-                                            <div class="ap-status-pending">Menunggu Approval</div>
+                                            <div class="ap-status-pending">Pending Approval</div>
                                         <?php } else { ?>
                                             <div class="ap-status-approved"><?php echo $e($row['approval']); ?></div>
                                             <div class="ap-status-meta">
@@ -897,7 +897,7 @@ html[data-theme="dark"] table.ap-table td a.ap-btn-approve:hover { background: #
                 <!-- Pagination Footer -->
                 <div class="ap-foot">
                     <div class="ap-foot-left">
-                        <span>Menampilkan <strong><?php echo $startRow; ?>&ndash;<?php echo $endRow; ?></strong> dari <strong><?php echo $totalRecords; ?></strong> laporan</span>
+                        <span>Menampilkan <strong><?php echo $startRow; ?>&ndash;<?php echo $endRow; ?></strong> dari <strong><?php echo $totalRecords; ?></strong> form</span>
                         <label class="ap-limit-select mb-0">
                             <span>Per halaman</span>
                             <select class="custom-select custom-select-sm" data-ap-limit="1" aria-label="Jumlah baris per halaman">

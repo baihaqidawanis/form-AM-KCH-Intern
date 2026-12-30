@@ -281,7 +281,7 @@ try {
         <div class="am-home-head d-flex flex-wrap align-items-end justify-content-between">
             <div>
                 <h1 class="am-home-title">Daftar Mesin AM</h1>
-                <p class="am-home-sub">Pilih mesin untuk mengisi atau melihat riwayat Autonomous Maintenance hari ini<?php if ($home_restricted) { ?> &middot; Area penugasan Anda: <strong><?php echo htmlspecialchars($home_user_area !== '' ? $home_user_area : '-'); ?></strong><?php } ?></p>
+                <p class="am-home-sub">Pilih mesin untuk isi atau cek riwayat Form AM hari ini<?php if ($home_restricted) { ?> &middot; Area Anda: <strong><?php echo htmlspecialchars($home_user_area !== '' ? $home_user_area : '-'); ?></strong><?php } ?></p>
             </div>
             <div class="am-home-stats">
                 <span class="am-home-kpi"><strong><?php echo $total_today; ?></strong> form hari ini</span>

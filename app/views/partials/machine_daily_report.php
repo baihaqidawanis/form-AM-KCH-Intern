@@ -72,7 +72,9 @@ $part_shift_schedules = $d['part_shift_schedules'] ?? array();
                     $scheduled_shifts = $part_shift_schedules[$row[$d['id_column']]][$field] ?? array('1');
                   ?>
                     <td class="text-center align-middle py-2">
-                      <?php if (!in_array($shift, $scheduled_shifts, true)) { ?>
+                      <?php if (ShiftWindow::isOffRecord($row)) { ?>
+                        <span class="badge badge-light border text-muted px-2 py-1" style="font-size: 0.72rem;">OFF</span>
+                      <?php } elseif (!in_array($shift, $scheduled_shifts, true)) { ?>
                         <span class="text-muted font-weight-bold">-</span>
                       <?php } elseif ($v === 'NOK') { ?>
                         <span class="badge badge-danger px-2 py-1" style="font-size: 0.75rem;">NOK</span>

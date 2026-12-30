@@ -269,35 +269,114 @@
 					var isAddForm = /\/add(?:\?|$)/i.test(action);
 					var preselectedMachineId = <?php echo !empty($this->preselected_machine_id) ? intval($this->preselected_machine_id) : 0; ?>;
 					var preselectedMachineName = <?php echo !empty($this->preselected_machine_name) ? json_encode($this->preselected_machine_name, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) : 'null'; ?>;
+					var offSchedule = <?php echo !empty($this->off_schedule) ? json_encode($this->off_schedule, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) : 'null'; ?>;
 					if (isAddForm && preselectedMachineId) {
 						if ($machine.is('select')) {
 							$machine.val(String(preselectedMachineId)).prop('disabled', true);
 							$('<input>', {type: 'hidden', name: 'mesin', value: preselectedMachineId}).insertAfter($machine);
 							$machine.closest('.form-group').hide();
 						}
-						// Ringkasan shift bawaan tiap modul digabung dengan unit agar tidak
-						// muncul dua tombol penggantian konteks yang melakukan hal sama.
 						$form.prev('.alert.alert-info').remove();
 						var selectedShift = $form.find('[name="shift"]').first().val();
-						var $context = $('<div class="alert alert-info mb-3"></div>');
-						$context.append($('<strong></strong>').text((selectedShift ? 'Shift ' + selectedShift + ' - ' : '') + 'Unit: ' + (preselectedMachineName || preselectedMachineId)));
-						$context.append(' - kombinasi telah diperiksa. ');
-						$context.append($('<a class="btn btn-sm btn-outline-primary ml-2"></a>').attr('href', window.location.pathname).text('Ganti Shift / Mesin'));
+						var $context = $('<div class="am-context-strip" id="am-context-strip"></div>');
+						var $ctxLeft = $('<div class="am-context-main"></div>');
+						$ctxLeft.append($('<strong></strong>').text((selectedShift ? 'Shift ' + selectedShift + ' · ' : '') + (preselectedMachineName || preselectedMachineId)));
+						if (offSchedule) {
+							$ctxLeft.append($('<span class="am-context-time"></span>').text('· Di luar jam Shift ' + offSchedule.shift + ' (' + offSchedule.window + '), waktu pengisian akan ditandai'));
+						}
+						$context.append($ctxLeft);
+						$context.append($('<a class="btn btn-sm btn-outline-secondary"></a>').attr('href', window.location.pathname).text('Ganti Shift / Mesin'));
 						$form.prepend($context);
+					} else if (isAddForm && offSchedule) {
+						var $offInline = $('<div id="am-off-schedule" class="am-inline-notice"></div>');
+						$offInline.append($('<div></div>')
+							.append($('<strong></strong>').text('Di luar jam Shift ' + offSchedule.shift + ' (' + offSchedule.window + ')'))
+							.append($('<div class="am-inline-notice-sub"></div>').text('Form tetap bisa disimpan dan waktu pengisian akan ditandai.')));
+						$form.prepend($offInline);
 					}
-					var offSchedule = <?php echo !empty($this->off_schedule) ? json_encode($this->off_schedule, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) : 'null'; ?>;
-					if (isAddForm && offSchedule) {
-						var $off = $('<div id="am-off-schedule" class="alert alert-warning mb-3"></div>');
-						$off.append($('<strong></strong>').text('Pengisian di luar jam Shift ' + offSchedule.shift + ' (' + offSchedule.window + ')'));
-						$off.append($('<div class="small mb-2"></div>').text('Form tetap dapat disimpan dan akan diberi tanda. Jika belum diisi karena mesin OFF, tandai di bawah ini.'));
-						var $offCheck = $('<input type="checkbox" class="custom-control-input" id="am-machine-off" name="machine_off" value="1">').prop('checked', !!offSchedule.checked);
-						$off.append($('<div class="custom-control custom-checkbox"></div>').append($offCheck).append('<label class="custom-control-label" for="am-machine-off">Mesin OFF pada jam shift ini</label>'));
-						var $offReason = $('<input type="text" class="form-control form-control-sm mt-2" name="machine_off_reason" maxlength="200" aria-label="Keterangan mesin OFF" placeholder="Keterangan (opsional), misal: tidak ada produksi">').val(offSchedule.reason || '');
-						$off.append($offReason);
-						var syncOff = function(){ var on = $offCheck.prop('checked'); $offReason.toggle(on).prop('disabled', !on); };
-						$offCheck.on('change', syncOff); syncOff();
-						var $offAnchor = $form.children('.alert-info').first();
-						if ($offAnchor.length) { $offAnchor.after($off); } else { $form.prepend($off); }
+					var shiftCarryover = <?php echo !empty($this->shift_carryover) ? json_encode($this->shift_carryover, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) : 'null'; ?>;
+					if (isAddForm && shiftCarryover) {
+						var $carryAnchor = $form.children('#am-context-strip').first();
+						if (shiftCarryover.carry_shifts && shiftCarryover.carry_shifts.length) {
+							var carryLabel = shiftCarryover.carry_shifts.length > 1 ? 'Shift ' + shiftCarryover.carry_shifts.join(' & ') : 'Shift ' + shiftCarryover.carry_shifts[0];
+							var $carryBox = $('<div id="am-shift-carryover" class="am-inline-notice am-inline-notice--ok"></div>');
+							$carryBox.append($('<div></div>')
+								.append($('<strong></strong>').text('Backup ' + carryLabel + ' aktif'))
+								.append($('<div class="am-inline-notice-sub"></div>').text(carryLabel + ' tercatat Mesin OFF hari ini, jadi poin inspeksi harian ' + carryLabel + ' otomatis digabung ke form ini.')));
+							if ($carryAnchor.length) { $carryAnchor.after($carryBox); } else { $form.prepend($carryBox); }
+						}
+						if (shiftCarryover.reminder && shiftCarryover.reminder.missing_shift) {
+							var missShift = String(shiftCarryover.reminder.missing_shift);
+							var missMesin = shiftCarryover.reminder.mesin_id || preselectedMachineId || '';
+							var markOffUrl = window.location.pathname + '?shift=' + encodeURIComponent(missShift) + (missMesin ? '&mesin=' + encodeURIComponent(missMesin) : '') + '&mark_off=1';
+							var $remBox = $('<div id="am-shift-reminder" class="am-inline-notice"></div>');
+							var $remText = $('<div></div>');
+							$remText.append($('<strong></strong>').text('Shift ' + missShift + ' hari ini belum diisi'));
+							$remText.append($('<div class="am-inline-notice-sub"></div>').text(missShift === '1'
+								? 'Kalau mesin jalan di Shift 1, ingatkan operator Shift 1 buat ngisi dulu ya. Kalau memang tidak jalan, tandai Shift 1 OFF dulu biar poin hariannya lanjut ke shift ini.'
+								: 'Shift 2 belum ada datanya. Kalau mesin memang tidak jalan di Shift 2, bisa tandai Shift 2 OFF dulu.'));
+							$remBox.append($remText);
+							$remBox.append($('<a class="btn btn-sm btn-warning text-dark font-weight-bold text-nowrap"></a>').attr('href', markOffUrl).text('Tandai Shift ' + missShift + ' OFF'));
+							if ($carryAnchor.length) { $carryAnchor.after($remBox); } else { $form.prepend($remBox); }
+						}
+					}
+					var operatorOffEnabled = <?php echo !empty($this->operator_off_enabled) ? 'true' : 'false'; ?>;
+					var markOffDefault = <?php echo !empty($this->mark_off_default) ? 'true' : 'false'; ?>;
+					if (isAddForm && operatorOffEnabled && !preselectedMachineId) {
+						var $opOffBox = $('<div id="am-operator-off-box" class="card border mb-3"><div class="card-body py-2 px-3"></div></div>');
+						var $opBody = $opOffBox.find('.card-body');
+						var $opRow = $('<div class="d-flex flex-wrap align-items-center justify-content-between" style="gap: 10px;"></div>');
+						$opRow.append('<div><strong class="d-block" style="font-size:.86rem;">Status Mesin Hari Ini</strong><span class="small text-muted">Default aktif (ON). Pilih Mesin OFF kalau unit memang tidak jalan.</span></div>');
+						var $opBtns = $('<div class="btn-group btn-group-sm" role="group" aria-label="Status mesin"></div>');
+						var $btnOn = $('<button type="button" class="btn btn-success active" data-op-status="on">Beroperasi (ON)</button>');
+						var $btnOff = $('<button type="button" class="btn btn-outline-secondary" data-op-status="off">Mesin OFF</button>');
+						$opBtns.append($btnOn).append($btnOff);
+						$opRow.append($opBtns);
+						$opBody.append($opRow);
+
+						var $opStatusInput = $('<input type="hidden" name="machine_status" value="on">');
+						var $opReasonWrap = $('<div class="mt-3 pt-2 border-top d-none"></div>');
+						$opReasonWrap.append('<label class="small font-weight-bold mb-1" for="am-op-off-reason">Alasan Mesin OFF <span class="text-danger">*</span></label>');
+						var $opReasonInput = $('<input type="text" id="am-op-off-reason" name="machine_off_reason" maxlength="180" class="form-control form-control-sm" placeholder="Misal: tidak ada produksi, maintenance / perbaikan..." disabled>');
+						$opReasonWrap.append($opReasonInput);
+						var $chips = $('<div class="d-flex flex-wrap mt-2" style="gap:6px;"></div>');
+						['Tidak ada produksi', 'Maintenance / Perbaikan'].forEach(function(label){
+							$chips.append($('<button type="button" class="btn btn-xs btn-sm btn-outline-secondary py-0 px-2" style="font-size:.74rem;"></button>').text(label).on('click', function(){ $opReasonInput.val(label).trigger('focus'); }));
+						});
+						$opReasonWrap.append($chips);
+						$opBody.append($opStatusInput).append($opReasonWrap);
+						$form.prepend($opOffBox);
+
+						var $submitBtn = $form.find('button[type="submit"]').last();
+						var origSubmitText = $submitBtn.length ? $submitBtn.html() : '';
+						function setOperatorOffMode(isOff) {
+							$opStatusInput.val(isOff ? 'off' : 'on');
+							$btnOn.toggleClass('btn-success active', !isOff).toggleClass('btn-outline-secondary', isOff);
+							$btnOff.toggleClass('btn-warning text-dark font-weight-bold active', isOff).toggleClass('btn-outline-secondary', !isOff);
+							$opReasonWrap.toggleClass('d-none', !isOff);
+							$opReasonInput.prop('disabled', !isOff).prop('required', isOff);
+							$form.find('.part-card, .section-card, .card').not($opOffBox).each(function(){
+								var $c = $(this);
+								if ($c.find('button[type="submit"]').length) { return; }
+								if ($c.find('.part-kondisi, input[name^="value_"]').length || $c.hasClass('part-card')) {
+									$c.toggle(!isOff);
+									$c.find('input, select, textarea').each(function(){
+										var $el = $(this);
+										if (isOff) {
+											if ($el.prop('disabled')) { $el.data('wasDisabledBeforeOff', true); }
+											else { $el.prop('disabled', true).data('disabledByOff', true); }
+										} else if ($el.data('disabledByOff')) {
+											$el.prop('disabled', false).removeData('disabledByOff');
+										}
+									});
+								}
+							});
+							if ($submitBtn.length) {
+								$submitBtn.html(isOff ? '<i class="fa fa-power-off mr-1"></i> Simpan Status Mesin OFF' : origSubmitText);
+							}
+						}
+						$opBtns.on('click', 'button', function(){ setOperatorOffMode($(this).data('op-status') === 'off'); });
+						if (markOffDefault) { setOperatorOffMode(true); }
 					}
 					var endpoint = action.replace(/\/(add|edit_data)(?:\/[^?]*)?(?:\?.*)?$/i, '/on_process_options');
 					var statusRequest = null;

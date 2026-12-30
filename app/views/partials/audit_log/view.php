@@ -46,7 +46,7 @@ $show_export_btn = $this->show_export_btn;
                                 <!-- Table Body Start -->
                                 <tbody class="page-data" id="page-data-<?php echo $page_element_id; ?>">
                                     <tr  class="td-log_id">
-                                        <th class="title"> Log Id: </th>
+                                        <th class="title"> Log ID: </th>
                                         <td class="value"> <?php echo $data['log_id']; ?></td>
                                     </tr>
                                     <tr  class="td-Timestamp">
@@ -54,7 +54,7 @@ $show_export_btn = $this->show_export_btn;
                                         <td class="value"> <?php echo $data['Timestamp']; ?></td>
                                     </tr>
                                     <tr  class="td-id_log">
-                                        <th class="title"> Id Log: </th>
+                                        <th class="title"> Record ID: </th>
                                         <td class="value"> <?php echo $data['id_log']; ?></td>
                                     </tr>
                                     <tr  class="td-Action">
@@ -62,11 +62,11 @@ $show_export_btn = $this->show_export_btn;
                                         <td class="value"> <?php echo $data['Action']; ?></td>
                                     </tr>
                                     <tr  class="td-TableName">
-                                        <th class="title"> Tablename: </th>
+                                        <th class="title"> Target: </th>
                                         <td class="value"> <?php echo $data['TableName']; ?></td>
                                     </tr>
                                     <tr  class="td-UserID">
-                                        <th class="title"> Userid: </th>
+                                        <th class="title"> User: </th>
                                         <td class="value">
                                             <?php if (ACL::is_allowed('users/view')) { ?><a size="sm" class="btn btn-sm btn-primary page-modal" href="<?php print_link("masterdetail/index/audit_log/users/nama/" . urlencode($data['UserID'])) ?>">
                                                 <i class="fa fa-eye"></i> <?php echo !empty($data['user_username']) ? htmlspecialchars($data['user_username']) : $data['UserID']; ?>
@@ -74,27 +74,27 @@ $show_export_btn = $this->show_export_btn;
                                         </td>
                                     </tr>
                                     <tr  class="td-SQLQuery">
-                                        <th class="title"> Sqlquery: </th>
+                                        <th class="title"> SQL Query: </th>
                                         <td class="value"><div class="audit-log-code-scroll"><pre><?php echo htmlspecialchars((string)($data['SQLQuery'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></pre></div></td>
                                     </tr>
                                     <tr  class="td-ServerIP">
-                                        <th class="title"> Serverip: </th>
+                                        <th class="title"> IP Address: </th>
                                         <td class="value"> <?php echo $data['ServerIP']; ?></td>
                                     </tr>
                                     <tr  class="td-RequestURL">
-                                        <th class="title"> Requesturl: </th>
+                                        <th class="title"> Request URL: </th>
                                         <td class="value"> <?php echo $data['RequestURL']; ?></td>
                                     </tr>
                                     <tr  class="td-RequestData">
-                                        <th class="title"> Requestdata: </th>
+                                        <th class="title"> Request Data: </th>
                                         <td class="value"><div class="audit-log-code-scroll"><pre><?php echo htmlspecialchars((string)($data['RequestData'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></pre></div></td>
                                     </tr>
                                     <tr  class="td-RequestCompleted">
-                                        <th class="title"> Requestcompleted: </th>
+                                        <th class="title"> Status: </th>
                                         <td class="value"> <?php echo $data['RequestCompleted']; ?></td>
                                     </tr>
                                     <tr  class="td-RequestMsg">
-                                        <th class="title"> Requestmsg: </th>
+                                        <th class="title"> Message: </th>
                                         <td class="value"> <?php echo $data['RequestMsg']; ?></td>
                                     </tr>
                                 </tbody>

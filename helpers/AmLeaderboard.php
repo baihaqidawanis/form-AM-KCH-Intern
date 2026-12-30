@@ -87,9 +87,11 @@ class AmLeaderboard
 			if (!preg_match('/^[a-z0-9_]+$/', $key)) {
 				throw new RuntimeException('Invalid leaderboard machine key.');
 			}
+			$notOffSql = 'NOT (' . ShiftWindow::offRecordSqlCondition('f') . ')';
 			$branches[] = "SELECT '{$key}' AS machine_key, f.created_by_user_id, f.user_create, f.created_at
 				FROM tb_mesin_{$key} f
-				WHERE COALESCE(f.operational_date, DATE(f.created_at)) BETWEEN ? AND ?";
+				WHERE COALESCE(f.operational_date, DATE(f.created_at)) BETWEEN ? AND ?
+					AND {$notOffSql}";
 			$params[] = $filters['start'];
 			$params[] = $filters['end'];
 		}
